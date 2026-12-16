@@ -1,0 +1,113 @@
+name: Update stations and publish app
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # every night at 03:17 UTC
+  workflow_dispatch: {}     # "Run workflow" button
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Download charging stations
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+          OCM_KEY: ${{ secrets.OCM_KEY }}
+        run: |
+          set -u
+          mkdir -p site parts
+          cp index.html site/
+
+          # Previous data from the live site: used if a server fails tonight
+          curl -sf -m 120 "$BASE_URL/stations.json" -o prev.json && jq -e . prev.json >/dev/null || echo '{"elements":[],"ocm":[]}' > prev.json
+          echo "previous file: $(jq '(.elements|length)+((.ocm//[])|length)' prev.json) stations"
+
+          SERVERS="https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://overpass.kumi.systems/api/interpreter"
+          FAILED=0
+          fetch() {
+            local name="$1" q="[out:json][timeout:300];$2out center tags;"
+            for attempt in 1 2 3 4 5; do
+              for url in $SERVERS; do
+                if curl -sS -f -m 400 --data-urlencode "data=$q" "$url" -o "parts/$name.json" \
+                   && jq -e '.elements|type=="array"' "parts/$name.json" >/dev/null \
+                   && ! jq -e '(.remark // "")|test("error|timed out|runtime";"i")' "parts/$name.json" >/dev/null; then
+                  echo "$name: $(jq '.elements|length' "parts/$name.json") stations from $url"
+                  return 0
+                fi
+                echo "$name: failed on $url (attempt $attempt)"
+                rm -f "parts/$name.json"
+              done
+              sleep $((attempt * 60))
+            done
+            FAILED=1
+            return 0
+          }
+
+          fetch BG 'area["ISO3166-1"="BG"][admin_level=2]->.a;nwr["amenity"="charging_station"](area.a);'
+          fetch GR 'area["ISO3166-1"="GR"][admin_level=2]->.a;nwr["amenity"="charging_station"](area.a);'
+          fetch RO 'area["ISO3166-1"="RO"][admin_level=2]->.a;nwr["amenity"="charging_station"](area.a);'
+          fetch RS 'area["ISO3166-1"="RS"][admin_level=2]->.a;nwr["amenity"="charging_station"](area.a);'
+          fetch MK 'area["ISO3166-1"="MK"][admin_level=2]->.a;nwr["amenity"="charging_station"](area.a);'
+          fetch TR_EU 'nwr["amenity"="charging_station"](40.0,25.9,42.2,29.95);'
+
+          # Optional: Open Charge Map (add repository secret OCM_KEY)
+          if [ -n "${OCM_KEY:-}" ]; then
+            for cc in BG GR RO RS MK TR; do
+              if curl -sf -m 300 "https://api.openchargemap.io/v3/poi/?output=json&countrycode=$cc&maxresults=20000&compact=false&verbose=false&key=$OCM_KEY" -o "parts/ocm_$cc.raw"; then
+                jq '{ocm: map({ID, UsageCost, NumberOfPoints,
+                      AddressInfo: (.AddressInfo|{Title,Latitude,Longitude,AddressLine1,Town,AccessComments}),
+                      OperatorInfo: (.OperatorInfo|if . then {Title} else null end),
+                      UsageType: (.UsageType|if . then {Title} else null end),
+                      StatusType: (.StatusType|if . then {IsOperational} else null end),
+                      Connections: [(.Connections//[])[]|{ConnectionTypeID,Quantity,PowerKW}]})}' "parts/ocm_$cc.raw" > "parts/ocm_$cc.json"
+                rm "parts/ocm_$cc.raw"
+                echo "OCM $cc: $(jq '.ocm|length' "parts/ocm_$cc.json")"
+              else echo "OCM $cc failed"; fi
+            done
+          fi
+
+          NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          # Only fall back to the previous file if a server failed tonight (so removed stations disappear)
+          if [ "$FAILED" = 1 ]; then TS=$(jq -r --arg n "$NOW" '.osm3s.timestamp_osm_base // $n' prev.json); PREV=prev.json; else TS=$NOW; PREV=""; fi
+          ls parts/ocm_*.json >/dev/null 2>&1 || PREV=prev.json
+
+          # Merge: tonight's data first, previous file fills any gaps. Keep only the tags the app uses.
+          jq -s -c --arg ts "$TS" '
+            def keep: test("^(socket:|name$|name:en$|operator$|network$|brand$|capacity$|opening_hours$|fee$|access$|addr:(street|housenumber|city)$|charging_station:output$|maxpower$)");
+            {osm3s:{timestamp_osm_base:$ts},
+             elements: ([.[] | (.elements // [])[]] | unique_by(.type + (.id|tostring))
+                        | map({type,id,lat,lon,center,tags:((.tags//{})|with_entries(select(.key|keep)))}
+                              | with_entries(select(.value != null)))),
+             ocm: ([.[] | (.ocm // [])[]] | unique_by(.ID))}
+          ' $(ls parts/*.json 2>/dev/null) $PREV > site/stations.json
+
+          COUNT=$(jq '(.elements|length)+(.ocm|length)' site/stations.json)
+          echo "stations.json: $COUNT stations, data $TS, $(du -h site/stations.json | cut -f1)"
+          [ "$COUNT" -gt 0 ] || { echo "No station data at all — keeping the live site unchanged"; exit 1; }
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

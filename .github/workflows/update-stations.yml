@@ -42,33 +42,40 @@ jobs:
           curl -sf -m 120 "$BASE_URL/stations.json" -o prev.json && jq -e . prev.json >/dev/null || echo '{"elements":[],"ocm":[]}' > prev.json
           echo "previous file: $(jq '(.elements|length)+((.ocm//[])|length)' prev.json) stations"
 
-          SERVERS="https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://overpass.kumi.systems/api/interpreter"
+          SERVERS="https://overpass.private.coffee/api/interpreter https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter"
+          UA="BeyondCharging/1.0 (personal EV charger map; https://github.com/${GITHUB_REPOSITORY})"
           FAILED=0
-          fetch() {
-            local name="$1" q="[out:json][timeout:300];$2out center tags;"
+          fetch() {   # fetch NAME "south,west,north,east"
+            local name="$1" q="[out:json][timeout:300];nwr[\"amenity\"=\"charging_station\"]($2);out center tags;"
             for attempt in 1 2 3 4 5; do
               for url in $SERVERS; do
-                if curl -sS -f -m 400 --data-urlencode "data=$q" "$url" -o "parts/$name.json" \
-                   && jq -e '.elements|type=="array"' "parts/$name.json" >/dev/null \
-                   && ! jq -e '(.remark // "")|test("error|timed out|runtime";"i")' "parts/$name.json" >/dev/null; then
+                code=$(curl -sS -m 400 -A "$UA" -H "Accept: application/json" -H "Referer: https://github.com/${GITHUB_REPOSITORY}" \
+                       --data-urlencode "data=$q" "$url" -o "parts/$name.json" -w '%{http_code}' || echo 000)
+                if [ "$code" = 200 ] \
+                   && jq -e '(.elements|type=="array") and (.elements|length>0)' "parts/$name.json" >/dev/null 2>&1 \
+                   && ! jq -e '(.remark // "")|test("error|timed out|runtime";"i")' "parts/$name.json" >/dev/null 2>&1; then
                   echo "$name: $(jq '.elements|length' "parts/$name.json") stations from $url"
+                  sleep 5
                   return 0
                 fi
-                echo "$name: failed on $url (attempt $attempt)"
+                echo "$name: failed on $url (attempt $attempt, HTTP $code): $(head -c 400 "parts/$name.json" 2>/dev/null | sed 's/<[^>]*>/ /g' | tr -s ' \n' ' ' | cut -c1-160)"
                 rm -f "parts/$name.json"
               done
-              sleep $((attempt * 60))
+              sleep $((attempt * 45))
             done
             FAILED=1
             return 0
           }
 
-          fetch BG 'area["ISO3166-1"="BG"][admin_level=2]->.a;nwr["amenity"="charging_station"](area.a);'
-          fetch GR 'area["ISO3166-1"="GR"][admin_level=2]->.a;nwr["amenity"="charging_station"](area.a);'
-          fetch RO 'area["ISO3166-1"="RO"][admin_level=2]->.a;nwr["amenity"="charging_station"](area.a);'
-          fetch RS 'area["ISO3166-1"="RS"][admin_level=2]->.a;nwr["amenity"="charging_station"](area.a);'
-          fetch MK 'area["ISO3166-1"="MK"][admin_level=2]->.a;nwr["amenity"="charging_station"](area.a);'
-          fetch TR_EU 'nwr["amenity"="charging_station"](40.0,25.9,42.2,29.95);'
+          # Plain rectangles (work on every server). Overlaps are de-duplicated later.
+          fetch BG      "41.2,22.3,44.3,28.7"
+          fetch MK      "40.8,20.4,42.4,23.1"
+          fetch RS      "42.2,18.8,46.2,23.1"
+          fetch GR_N    "38.5,19.3,41.8,26.7"
+          fetch GR_S    "34.7,19.3,38.5,29.7"
+          fetch RO_W    "43.6,20.2,48.3,25.0"
+          fetch RO_E    "43.6,25.0,48.3,29.8"
+          fetch TR_EU   "40.0,25.9,42.2,29.95"
 
           # Optional: Open Charge Map (add repository secret OCM_KEY)
           if [ -n "${OCM_KEY:-}" ]; then

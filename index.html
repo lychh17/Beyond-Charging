@@ -684,7 +684,7 @@ function icon(s){
 function initMap(){
   if(!window.L){setStatus(`<span style="color:var(--bad)">${t('The map could not load.')}</span> ${t('Check your internet connection.')}`);return}
   const dark=matchMedia('(prefers-color-scheme: dark)').matches;
-  map=L.map('map',{zoomControl:true}).setView(me?[me.lat,me.lon]:[42.6977,23.3219],me?13:12);
+  map=L.map('map',{zoomControl:true,minZoom:3,maxZoom:19}).setView(me?[me.lat,me.lon]:[42.6977,23.3219],me?13:12);
   const osm='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
   if(dark)$('map').classList.add('dk');
   let gl=false;try{const c=document.createElement('canvas');gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="bg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -168,58 +168,98 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:24px 24px 0 0;max-height:88dvh}
 }
 @media (max-width:380px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* car button, extra chips, favourites, legend, car picker */
+.carbtn{flex:none;height:36px;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-radius:18px;border:0;background:var(--brand);color:var(--brandInk);font-weight:700;font-size:14px;cursor:pointer;margin-right:2px;max-width:46vw}
+.carbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sep{flex:none;width:1px;align-self:stretch;margin:4px 2px;background:var(--line)}
+.fav{position:absolute;top:14px;right:58px;width:36px;height:36px;border-radius:18px;border:0;background:var(--soft);cursor:pointer;display:grid;place-items:center}
+.fav svg{fill:none;stroke:var(--mute);stroke-width:2}
+.fav[aria-pressed=true] svg{fill:#f5b301;stroke:#f5b301}
+.sh{padding-right:110px}
+.pin .star{position:absolute;left:-6px;top:-6px;width:15px;height:15px;border-radius:50%;background:#f5b301;color:#fff;font:700 10px/15px Inter,sans-serif;text-align:center;font-style:normal;transform:rotate(45deg);border:1.5px solid #fff}
+.fv{color:#f5b301}
+.lgbtn{width:36px;height:36px;border-radius:18px;border:2px solid rgba(0,0,0,.2);background:var(--card);color:var(--ink);font:800 17px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.lg{list-style:none;margin:0;padding:0}
+.lg li{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lg small{color:var(--mute);font-size:12.5px}
+.lgdots{display:flex;flex-wrap:wrap;gap:3px;width:40px;flex:none}
+.lgc{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--brandInk);display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 28%,transparent);margin:0 2px}
+.cq{width:100%;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;margin:0 0 10px}
+.clist{list-style:none;margin:0;padding:0;max-height:46dvh;overflow:auto}
+.clist button{width:100%;text-align:left;display:flex;flex-direction:column;gap:2px;padding:11px 12px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer}
+.clist button:hover{background:var(--soft)}
+.clist button[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,transparent)}
+.clist b{font-weight:600}.clist small{font-weight:500;color:var(--mute)}
+.clist span{font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
 <header>
-  <a class="brand" href="./" aria-label="Beyond Charging home">
+  <a class="brand" href="./" aria-label="Beyond Charging">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1B4DFF"/><g transform="translate(-1 2)"><path fill="#fff" d="M17 10h17c8.3 0 13 4.2 13 10.6 0 4-2 7-5.4 8.4 4.6 1.3 7.4 4.8 7.4 9.6 0 7.2-5.4 11.4-14.5 11.4H17z"/><path fill="#FF7A45" d="M38 13 25 32h8l-4 16 13-20h-8z"/></g></svg>
     <b>Beyond <span>Charging</span></b>
   </a>
   <form id="find" role="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Search a town or address" aria-label="Search a place" autocomplete="off">
-    <button class="ib go" type="submit">Go</button>
+    <input id="q" type="search" placeholder="Search a town or address" data-tp="Search a town or address" aria-label="Search a place" autocomplete="off">
+    <button class="ib go" type="submit" data-t="Go">Go</button>
   </form>
-  <button class="ib" id="locBtn" type="button" aria-label="Near me" title="Near me"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button>
-  <button class="ib" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  <button class="ib" id="locBtn" type="button" aria-label="Near me" data-ta="Near me"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button>
+  <button class="ib" id="setBtn" type="button" aria-label="Settings" data-ta="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
-<nav class="plugbar" aria-label="Your car's plug"><span class="lbl">Your plug</span><div class="chips plugs" id="plugs"></div></nav>
+<nav class="plugbar" aria-label="Filters">
+  <button class="carbtn" id="carBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 17h14M3 13l2-6a2 2 0 0 1 2-1.5h10A2 2 0 0 1 19 7l2 6v4H3z"/><circle cx="7.5" cy="17" r="1.8" fill="currentColor"/><circle cx="16.5" cy="17" r="1.8" fill="currentColor"/></svg><span id="carName">Choose car</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="chips plugs" id="plugs"></div>
+</nav>
 <main>
   <section id="side">
-    <div id="status"><div class="loading"><span class="spin"></span> Starting…</div></div>
+    <div id="status"><div class="loading"><span class="spin"></span> <span data-t="Starting…">Starting…</span></div></div>
     <div class="chips" id="chips" aria-label="Filter by network"></div>
     <ul id="list"></ul>
   </section>
   <div id="map" role="application" aria-label="Charging station map"></div>
 </main>
 
-<dialog id="dlg"><div class="sh" id="dT"></div><button class="x" id="dX" type="button" aria-label="Close">✕</button><div class="sb" id="dB"></div></dialog>
+<dialog id="dlg"><div class="sh" id="dT"></div><button class="fav" id="favBtn" type="button" aria-pressed="false" aria-label="Save" data-ta="Save"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button><button class="x" id="dX" type="button" aria-label="Close" data-ta="Close">✕</button><div class="sb" id="dB"></div></dialog>
 
-<dialog id="sdlg"><div class="sh"><h2>Settings</h2></div><button class="x" id="sX" type="button" aria-label="Close">✕</button>
-<div class="sb set">
-  <h3>Your car (optional — for charging-time estimates)</h3>
-  <label>Battery size (kWh)<input type="text" id="bat" inputmode="decimal" placeholder="e.g. 60"></label>
-  <label>Max AC charging<select id="carKw"><option value="0">Not set</option><option value="3.3">3.3 kW</option><option value="6.6">6.6 kW</option><option value="7.4">7.4 kW</option><option value="11">11 kW</option><option value="22">22 kW</option></select></label>
-  <label>Max DC fast charging (kW)<input type="text" id="carDc" inputmode="decimal" placeholder="e.g. 120 — blank if none"></label>
-  <h3>Map</h3>
-  <label>Show stations with unknown plugs<input type="checkbox" id="showMaybe" checked></label>
-  <label>Also show stations without my plug (faded)<input type="checkbox" id="showNo"></label>
-  <label>Hide private / customers-only<input type="checkbox" id="hidePriv" checked></label>
-  <h3>Data</h3>
-  <label>Open Charge Map API key<input type="text" id="ocmKey" placeholder="paste key" autocomplete="off"></label>
-  <label>TomTom API key (live free / busy)<input type="text" id="ttKey" placeholder="paste key" autocomplete="off"></label>
-  <p class="note" id="snapInfo" style="margin-top:8px"></p>
-  <details>
-    <summary>Advanced</summary>
-    <label>Also check OpenStreetMap live (slow)<input type="checkbox" id="liveOsm"></label>
-    <p class="note">Station data refreshes automatically every night. Manual download is only needed on sites without the nightly update.</p>
-    <button class="btn" id="snapBtn" type="button" style="width:100%;margin:10px 0">Download stations.json manually</button>
-    <button class="btn" id="clr" type="button" style="width:100%;margin:0 0 12px">Clear saved stations</button>
-  </details>
-  <div class="row"><button class="btn pri" id="sOk" type="button">Done</button></div>
+<dialog id="cdlg"><div class="sh"><h2 data-t="Which car do you drive?">Which car do you drive?</h2></div><button class="x" id="cX" type="button" aria-label="Close" data-ta="Close">✕</button>
+<div class="sb">
+  <p class="hint" data-t="We’ll show the chargers that fit it. Typical values — you can change them in Settings.">We’ll show the chargers that fit it.</p>
+  <input id="cq" class="cq" type="search" placeholder="Search your model" data-tp="Search your model" autocomplete="off">
+  <ul id="clist" class="clist"></ul>
+  <button class="btn" id="cOther" type="button" style="width:100%;margin-top:10px" data-t="Other car — I’ll choose the plug">Other car — I’ll choose the plug</button>
+  <button class="btn" id="cSkip" type="button" style="width:100%;margin-top:8px;border:0" data-t="Skip — show all chargers">Skip — show all chargers</button>
 </div></dialog>
 
+<dialog id="ldlg"><div class="sh"><h2 data-t="What the map shows">What the map shows</h2></div><button class="x" id="lX" type="button" aria-label="Close" data-ta="Close">✕</button><div class="sb" id="lB"></div></dialog>
+
+<dialog id="sdlg"><div class="sh"><h2 data-t="Settings">Settings</h2></div><button class="x" id="sX" type="button" aria-label="Close" data-ta="Close">✕</button>
+<div class="sb set">
+  <label><span data-t="Language">Language</span><select id="lang"><option value="bg">Български</option><option value="en">English</option></select></label>
+  <h3 data-t="Your car">Your car</h3>
+  <label><span><span data-t="Car model">Car model</span><br><b id="setCar" style="font-weight:600"></b></span><button class="btn" id="setCarBtn" type="button" style="height:40px" data-t="Change">Change</button></label>
+  <label><span data-t="Battery size (kWh)">Battery size (kWh)</span><input type="text" id="bat" inputmode="decimal" placeholder="e.g. 60" data-tp="e.g. 60"></label>
+  <label><span data-t="Max AC charging">Max AC charging</span><select id="carKw"><option value="0" data-t="Not set">Not set</option><option value="3.3">3.3 kW</option><option value="3.7">3.7 kW</option><option value="6.6">6.6 kW</option><option value="7">7 kW</option><option value="7.4">7.4 kW</option><option value="11">11 kW</option><option value="22">22 kW</option></select></label>
+  <label><span data-t="Max DC fast charging (kW)">Max DC fast charging (kW)</span><input type="text" id="carDc" inputmode="decimal" placeholder="e.g. 120 — blank if none" data-tp="e.g. 120 — blank if none"></label>
+  <h3 data-t="Map">Map</h3>
+  <label><span data-t="Show stations with unknown plugs">Show stations with unknown plugs</span><input type="checkbox" id="showMaybe" checked></label>
+  <label><span data-t="Also show stations without my plug (faded)">Also show stations without my plug (faded)</span><input type="checkbox" id="showNo"></label>
+  <label><span data-t="Hide private / customers-only">Hide private / customers-only</span><input type="checkbox" id="hidePriv" checked></label>
+  <h3 data-t="Data">Data</h3>
+  <p class="note" id="snapInfo" style="margin-top:8px"></p>
+  <details>
+    <summary data-t="Advanced">Advanced</summary>
+    <label><span data-t="Open Charge Map API key">Open Charge Map API key</span><input type="text" id="ocmKey" placeholder="paste key" data-tp="paste key" autocomplete="off"></label>
+    <label><span data-t="TomTom API key (live free / busy)">TomTom API key (live free / busy)</span><input type="text" id="ttKey" placeholder="paste key" data-tp="paste key" autocomplete="off"></label>
+    <label><span>Also check OpenStreetMap live (slow)</span><input type="checkbox" id="liveOsm"></label>
+    <button class="btn" id="snapBtn" type="button" style="width:100%;margin:10px 0">Download stations.json manually</button>
+    <button class="btn" id="clr" type="button" style="width:100%;margin:0 0 12px" data-t="Clear saved stations">Clear saved stations</button>
+  </details>
+  <div class="row"><button class="btn pri" id="sOk" type="button" data-t="Done">Done</button></div>
+</div></dialog>
+
+<script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script>
@@ -259,6 +299,130 @@ const hasPlug=(s,k)=>k==='t2'?!!(s.t2||s.t2c):!!s[k];
 const isDC=s=>!!(s.ccs||s.cha)||(s.dcKW||0)>=40;
 const plugList=s=>PLUG_TYPES.filter(p=>hasPlug(s,p.k)).map(p=>p.name);
 const save=()=>LS.set('cfg',S);
+
+/* ---------- language: Bulgarian / English (auto from the phone, switch in Settings) ---------- */
+let LANG=S.lang||(/^bg/i.test(navigator.language||'')?'bg':'en');
+const BG={
+'Search a town or address':'Търси град или адрес','Go':'Търси','Near me':'Близо до мен','Settings':'Настройки','Close':'Затвори','Save':'Запази','Saved':'Запазени',
+'Starting…':'Зареждане…','Loading stations…':'Зареждане на станциите…','Updating stations… {s} s':'Обновяване на станциите… {s} с',
+'Finding you…':'Търсене на местоположението ви…','Location is not available in this browser.':'Този браузър не поддържа местоположение.',
+'Location blocked — search a town instead, or allow location for this site.':'Местоположението е блокирано — потърсете град или разрешете достъп до местоположението.',
+'Searching…':'Търсене…','Place not found.':'Мястото не е намерено.','Search failed — check connection.':'Търсенето не успя — проверете връзката.',
+'Zoom in to load stations here · <b>{n}</b> saved in view':'Приближете, за да заредите станциите · <b>{n}</b> в изгледа',
+'Servers busy — retrying in {s} s…':'Сървърите са заети — нов опит след {s} с…','OpenStreetMap servers are busy':'Сървърите на OpenStreetMap са заети',
+'showing Open Charge Map only (OpenStreetMap busy)':'показва се само Open Charge Map (OpenStreetMap е зает)',
+'Retry':'Опитай пак','{n} on the map':'{n} на картата','Distances from map centre':'Разстояния от центъра на картата','Distances from you':'Разстояния от вас','Data {d}':'Данни {d}',
+'All':'Всички','All networks':'Всички мрежи','Other':'Други','Fast DC':'Бързо DC','Open now':'Отворени сега','Free':'Безплатни','socket':'контакт',
+'Choose car':'Избери кола','Unknown network':'Неизвестна мрежа','Charging station':'Зарядна станция','Plugs unknown':'Неизвестни конектори','Reported broken':'Съобщено за повреда','No {p}':'Без {p}',
+'Zoom in to see chargers.':'Приближете, за да видите зарядните станции.','No matching chargers here.':'Няма подходящи зарядни станции тук.','Zoom out, or change the filters.':'Отдалечете картата или променете филтрите.',
+'No saved stations yet.':'Все още нямате запазени станции.','Open a station and tap the star to save it.':'Отворете станция и натиснете звездата, за да я запазите.',
+'Charge & pay in {a}':'Зареди и плати в {a}','Start the session and pay in the {a} app':'Стартирайте зареждането и платете в приложението {a}',
+'Find how to pay in PlugShare':'Вижте как се плаща в PlugShare','Operator unknown — PlugShare shows the app for this station':'Неизвестен оператор — PlugShare показва приложението за тази станция',
+'Opens Google Play — tap Open if you have the app.':'Отваря Google Play — натиснете „Отвори“, ако имате приложението.',
+'Opens the App Store page — tap <b>Open</b> if the app is installed.':'Отваря App Store — натиснете <b>„Отвори“</b>, ако приложението е инсталирано.',
+'Pay with {a}':'Плащане с {a}',"Card, RFID or the operator's app at the station":'Карта, RFID или приложението на оператора на място',
+'Max power':'Макс. мощност','Your car {span}':'Вашата кола {span}','Plug':'Конектор','Plugs':'Конектора','From map centre':'От центъра','Away':'Разстояние',
+"Doesn't have your plug":'Няма вашия конектор','Type 2 socket ×{n}':'Type 2 гнездо ×{n}','Type 2 with cable ×{n}':'Type 2 с кабел ×{n}','Schuko ×{n}':'Шуко ×{n}',
+'AC · bring your cable':'AC · носете свой кабел','AC · cable attached':'AC · с кабел','DC fast · cable attached':'Бързо DC · с кабел','Household socket':'Битов контакт',
+'Not listed — check on arrival':'Не е посочено — проверете на място','Your car here':'Вашата кола тук','{m} ~{kw} kW · {h} for {span}':'{m} ~{kw} kW · {h} за {span}',
+'Station AC power':'AC мощност','Station DC power':'DC мощност','Charging points':'Точки за зареждане','Hours':'Работно време','Open 24/7':'Денонощно','Open now ✓':'Отворено сега ✓','Closed now':'Затворено сега',
+'Cost':'Цена','Paid':'Платено','Free of charge':'Безплатно','Access':'Достъп','Status':'Статус','Reported not working':'Съобщено, че не работи','Source':'Източник',
+'Checking live status…':'Проверка на заетостта…','No live status':'Няма данни на живо',"This station doesn't share free / busy data. Check it in {a} app.":'Тази станция не споделя данни за заетост. Проверете в приложението {a}.',
+'No live status right now':'В момента няма данни на живо','Check it in {a} app.':'Проверете в приложението {a}.',
+'{av} of {t} free now':'{av} от {t} свободни сега','In use right now':'Заета в момента','All {t} in use':'Всички {t} са заети','Out of service':'Не работи','Live status unknown':'Неизвестна заетост','Status unknown':'Неизвестен статус',
+'Counting your plug type · ':'Само вашия тип конектор · ','Live data via TomTom, updated every few minutes':'Данни на живо от TomTom, обновяват се на няколко минути',
+'{n} free':'{n} свободни','{n} in use':'{n} заети','{n} broken':'{n} повредени','{n} unknown':'{n} неизвестни',
+'The TomTom key was refused — check it in Settings.':'TomTom ключът беше отказан — проверете го в Настройки.','Live status is busy — try again in a minute.':'Услугата е заета — опитайте след минута.',
+"Couldn't load live status. Check it in {a} app.":'Заетостта не се зареди. Проверете в приложението {a}.',"Live free / busy isn't switched on. Check it in {a} app.":'Данните за заетост не са включени. Проверете в приложението {a}.',
+'the operator’s':'на оператора',
+'Which car do you drive?':'Каква кола карате?','We’ll show the chargers that fit it. Typical values — you can change them in Settings.':'Ще ви покажем зарядните станции, които ѝ пасват. Стойностите са типични — можете да ги промените в Настройки.',
+'Search your model':'Търсете модела си','Other car — I’ll choose the plug':'Друга кола — ще избера конектора','Skip — show all chargers':'Пропусни — покажи всички','plug-in hybrid':'плъгин хибрид',
+'No match — use “Other car” below.':'Няма съвпадение — изберете „Друга кола“ по-долу.',
+'What the map shows':'Какво показва картата','Pin colour = charging network':'Цвят на маркера = мрежа за зареждане','Grey pin: other or unknown network':'Сив маркер: друга или неизвестна мрежа',
+'Dashed outline: plugs not listed':'Пунктирана рамка: конекторите не са посочени','Faded pin: doesn’t have your plug':'Блед маркер: няма вашия конектор','Orange dot: fast DC charging':'Оранжева точка: бързо DC зареждане',
+'Number bubble: several stations — zoom in':'Кръг с число: няколко станции — приближете','Blue dot: you':'Синя точка: вие','Star: saved station':'Звезда: запазена станция',
+'Tap a pin for live free / busy, plugs and directions.':'Докоснете маркер за заетост на живо, конектори и маршрут.','Map legend':'Легенда',
+'Language':'Език','Your car':'Вашата кола','Car model':'Модел','Change':'Промени','None chosen':'Не е избрана','Battery size (kWh)':'Батерия (kWh)','Max AC charging':'Макс. AC зареждане','Not set':'Не е зададено','Max DC fast charging (kW)':'Макс. DC зареждане (kW)',
+'Map':'Карта','Show stations with unknown plugs':'Показвай станции с неизвестни конектори','Also show stations without my plug (faded)':'Показвай и станции без моя конектор (бледи)','Hide private / customers-only':'Скрий частни / само за клиенти',
+'Data':'Данни','Advanced':'Разширени','Done':'Готово','Clear saved stations':'Изчисти запазените станции','Open Charge Map API key':'Open Charge Map ключ','TomTom API key (live free / busy)':'TomTom ключ (заетост на живо)',
+'e.g. 60':'напр. 60','e.g. 120 — blank if none':'напр. 120 — празно, ако няма','paste key':'поставете ключ',
+'{n} stations, data from {d}. Updated every night.':'{n} станции, данни от {d}. Обновяват се всяка нощ.','Stations load live (slower).':'Станциите се зареждат на живо (по-бавно).',
+'Error:':'Грешка:','The map could not load.':'Картата не се зареди.','Check your internet connection.':'Проверете интернет връзката.'
+};
+const t=(s,v)=>{let r=(LANG==='bg'&&BG[s])||s;if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r};
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});
+  document.querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=t(e.dataset.tp)});
+  document.querySelectorAll('[data-ta]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.ta));e.title=t(e.dataset.ta)});
+}
+const unitKm=d=>d==null?'':d<1?Math.round(d*1000)+(LANG==='bg'?' м':' m'):(d<10?d.toFixed(1):Math.round(d))+(LANG==='bg'?' км':' km');
+const unitH=h=>h<1?Math.round(h*60)+(LANG==='bg'?' мин':' min'):h.toFixed(1)+(LANG==='bg'?' ч':' h');
+
+/* ---------- cars: typical EU specs (plugs, max AC kW, max DC kW, usable battery kWh) ---------- */
+const CARS=[
+ ['byd-sealion5','BYD Sealion 5 DM-i','phev',['t2'],3.3,0,18.3],
+ ['byd-atto3','BYD Atto 3','',['t2','ccs'],11,88,60.5],
+ ['byd-dolphin','BYD Dolphin','',['t2','ccs'],11,88,60.4],
+ ['byd-seal','BYD Seal','',['t2','ccs'],11,150,82.5],
+ ['tesla-3','Tesla Model 3','',['t2','ccs'],11,170,60],
+ ['tesla-y','Tesla Model Y','',['t2','ccs'],11,250,75],
+ ['vw-id3','Volkswagen ID.3','',['t2','ccs'],11,120,58],
+ ['vw-id4','Volkswagen ID.4','',['t2','ccs'],11,135,77],
+ ['skoda-enyaq','Škoda Enyaq','',['t2','ccs'],11,135,77],
+ ['hyundai-kona','Hyundai Kona Electric','',['t2','ccs'],11,77,64],
+ ['hyundai-ioniq5','Hyundai Ioniq 5','',['t2','ccs'],11,220,77],
+ ['kia-ev6','Kia EV6','',['t2','ccs'],11,240,77],
+ ['kia-niro','Kia Niro EV','',['t2','ccs'],11,80,64],
+ ['mg4','MG4 Electric','',['t2','ccs'],11,135,64],
+ ['renault-zoe','Renault Zoe','',['t2','ccs'],22,50,52],
+ ['dacia-spring','Dacia Spring','',['t2','ccs'],7,30,26.8],
+ ['peugeot-e208','Peugeot e-208','',['t2','ccs'],7.4,100,50],
+ ['fiat-500e','Fiat 500e','',['t2','ccs'],11,85,42],
+ ['bmw-i4','BMW i4','',['t2','ccs'],11,205,81],
+ ['bmw-i3','BMW i3','',['t2','ccs'],11,50,42],
+ ['merc-eqa','Mercedes EQA','',['t2','ccs'],11,100,66],
+ ['nissan-leaf','Nissan Leaf','',['t2','cha'],6.6,50,40],
+ ['mitsu-outlander','Mitsubishi Outlander PHEV','phev',['t2','cha'],3.7,50,20],
+ ['phev-other','Other plug-in hybrid','phev',['t2'],3.7,0,13],
+].map(([id,name,kind,plugs,ac,dc,bat])=>({id,name,kind,plugs,ac,dc,bat}));
+const carById=id=>CARS.find(c=>c.id===id);
+function useCar(c){S.car=c.id;S.plugs=[...c.plugs];S.carKw=c.ac;S.carDc=c.dc;S.bat=c.bat;S.fast=false;save()}
+// existing users from the Type 2-only version drive a Sealion 5
+if(OLD&&!OLD.car&&S.plugs.length===1&&S.plugs[0]==='t2'&&+S.carKw===3.3)S.car='byd-sealion5';
+
+/* ---------- opening hours ("24/7", "Mo-Fr 08:00-20:00; Sa 09:00-14:00", …) ---------- */
+const DAYS=['Mo','Tu','We','Th','Fr','Sa','Su'];
+function openState(h,now=new Date()){ // true open, false closed, null = unknown / can't read
+  if(!h)return null;h=String(h).trim();
+  if(/^24\/7$/.test(h))return true;
+  const day=(now.getDay()+6)%7,mins=now.getHours()*60+now.getMinutes();
+  let res=null,any=false;
+  for(let rule of h.split(';')){
+    rule=rule.trim();if(!rule)continue;
+    if(/^(PH|SH)\b/.test(rule))continue;
+    const m=rule.match(/^((?:Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*[-,]\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))*)?\s*(.*)$/);
+    if(!m)return null;
+    let days=[0,1,2,3,4,5,6];
+    if(m[1]){days=[];
+      for(const part of m[1].split(',')){const [a,b]=part.split('-').map(x=>DAYS.indexOf(x.trim()));
+        if(a<0||(b!==undefined&&b<0))return null;
+        if(b===undefined)days.push(a);else for(let i=a,g=0;g<8;i=(i+1)%7,g++){days.push(i);if(i===b)break}}}
+    any=true;
+    if(!days.includes(day))continue;
+    const tp=m[2].trim();
+    if(/^(off|closed)$/i.test(tp)){res=false;continue}
+    const rs=tp.split(',').map(x=>x.trim().match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/));
+    if(!tp||rs.some(r=>!r))return null;
+    res=rs.some(r=>{const a=+r[1]*60+ +r[2],b=+r[3]*60+ +r[4];return b>a?(mins>=a&&mins<b):(mins>=a||mins<b)});
+  }
+  if(!any)return null;
+  return res===null?false:res;
+}
+const is24=h=>!!h&&/^(24\/7|(Mo-Su\s+)?00:00-(24|00):00)$/.test(String(h).trim());
+const isFree=f=>f==='no'||/^\s*(free|безплат)/i.test(f||'');
+S.favs=Array.isArray(S.favs)?S.favs:[];
+const isFav=s=>S.favs.includes(s.id);
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -452,7 +616,7 @@ async function load(force){
   if(!map)return;
   clearTimeout(retryT);
   const z=map.getZoom();
-  if(z<8&&!force){render();setStatus(`Zoom in to load stations here · <b>${visible().length}</b> saved in view`);return}
+  if(z<8&&!force){render();setStatus(t('Zoom in to load stations here · <b>{n}</b> saved in view',{n:visible().length}));return}
   if(busy){pending=true;return}
   const miss=missingCells(force);
   if(!miss.length){render();return}
@@ -460,8 +624,8 @@ async function load(force){
   const b={s:Math.min(...ys)*CELL,n:(Math.max(...ys)+1)*CELL,w:Math.min(...xs)*CELL,e:(Math.max(...xs)+1)*CELL};
   busy=true;const t0=Date.now();
   const useOsm=!SNAP||S.liveOsm||force;
-  const tick=setInterval(()=>setStatus(`<span class="spin"></span> Updating stations… ${Math.round((Date.now()-t0)/1000)} s`),1000);
-  if(SNAP)render();else setStatus('<span class="spin"></span> Loading stations…');
+  const tick=setInterval(()=>setStatus(`<span class="spin"></span> ${t('Updating stations… {s} s',{s:Math.round((Date.now()-t0)/1000)})}`),1000);
+  if(SNAP)render();else setStatus(`<span class="spin"></span> ${t('Loading stations…')}`);
   const msgs=[];
   // Open Charge Map answers fast: show it as soon as it arrives
   const pO=ocm(b).then(v=>{(v||[]).forEach(p=>add(fromOcm(p)));render();return v});
@@ -476,11 +640,11 @@ async function load(force){
   if(osmOk||ocmOk){for(const [,,k] of miss)CELLS[k]={ts:Date.now(),osm:osmOk||!!CELLS[k]?.osm,ocm:ocmOk};retryN=0}
   if(!osmOk&&!ocmOk){
     if(retryN<2){const wait=retryN?25:8;retryN++;busy=false;persist();render('');
-      let left=wait;setStatus(`<span class="spin"></span> Servers busy — retrying in ${left} s…`);
-      const cd=setInterval(()=>{left--;if(left>0&&!busy)setStatus(`<span class="spin"></span> Servers busy — retrying in ${left} s…`);else clearInterval(cd)},1000);
+      let left=wait;setStatus(`<span class="spin"></span> ${t('Servers busy — retrying in {s} s…',{s:left})}`);
+      const cd=setInterval(()=>{left--;if(left>0&&!busy)setStatus(`<span class="spin"></span> ${t('Servers busy — retrying in {s} s…',{s:left})}`);else clearInterval(cd)},1000);
       retryT=setTimeout(()=>{clearInterval(cd);load()},wait*1000);return}
-    retryN=0;msgs.unshift('OpenStreetMap servers are busy'+(S.ocmKey?'':' — add a free Open Charge Map key in Settings for reliable loading'));
-  }else if(!osmOk&&S.ocmKey)msgs.push('showing Open Charge Map only (OpenStreetMap busy)');
+    retryN=0;msgs.unshift(t('OpenStreetMap servers are busy')+(S.ocmKey?'':' — add a free Open Charge Map key in Settings for reliable loading'));
+  }else if(!osmOk&&S.ocmKey)msgs.push(t('showing Open Charge Map only (OpenStreetMap busy)'));
   persist();busy=false;render(msgs.join(' · '));
   if(pending){pending=false;load()}
 }
@@ -490,38 +654,46 @@ let map=null,cluster=null,meMarker=null,me=LS.get('me',null);
 const marks=new Map();
 function icon(s){
   const a=appFor(s),c=compat(s);
-  return L.divIcon({className:'',iconSize:[32,32],iconAnchor:[5,34],html:`<div class="pin ${c}" style="background:${a.c};color:${a.t}">${BOLT}${isDC(s)?'<i class="fast"></i>':''}</div>`});
+  return L.divIcon({className:'',iconSize:[32,32],iconAnchor:[5,34],html:`<div class="pin ${c}" style="background:${a.c};color:${a.t}">${BOLT}${isDC(s)?'<i class="fast"></i>':''}${isFav(s)?'<i class="star">★</i>':''}</div>`});
 }
 function initMap(){
-  if(!window.L){setStatus('<span style="color:var(--bad)">The map could not load.</span> Open Beyond Charging from its web address with internet on — preview windows and local files block maps.');return}
+  if(!window.L){setStatus(`<span style="color:var(--bad)">${t('The map could not load.')}</span> ${t('Check your internet connection.')}`);return}
   const dark=matchMedia('(prefers-color-scheme: dark)').matches;
   map=L.map('map',{zoomControl:true}).setView(me?[me.lat,me.lon]:[42.6977,23.3219],me?13:12);
-  const attr='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  const attr='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
   if(dark)$('map').classList.add('dk');
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:attr}).addTo(map);
   try{if(!L.markerClusterGroup)throw 0;cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,disableClusteringAtZoom:15,chunkedLoading:true})}catch(e){cluster=L.layerGroup()}
   map.addLayer(cluster);
+  // "?" legend button on the map
+  const Legend=L.Control.extend({options:{position:'topright'},onAdd(){const b=L.DomUtil.create('button','lgbtn');b.type='button';b.textContent='?';b.setAttribute('aria-label',t('Map legend'));
+    L.DomEvent.disableClickPropagation(b);b.onclick=openLegend;return b}});
+  map.addControl(new Legend());
   if(window.ResizeObserver){const mapRO=new ResizeObserver(()=>map.invalidateSize());mapRO.observe($('map'))}
   setTimeout(()=>map.invalidateSize(),300);
-  let t;map.on('moveend',()=>{clearTimeout(t);t=setTimeout(()=>load(),450);renderList()});
+  let tm;map.on('moveend',()=>{clearTimeout(tm);tm=setTimeout(()=>load(),450);renderList()});
   if(me)showMe();
-  setStatus('<span class="spin"></span> Loading stations…');
+  setStatus(`<span class="spin"></span> ${t('Loading stations…')}`);
   loadSnapshot().then(()=>{render();load()});
 }
 function showMe(){if(!map||!me)return;const ll=[me.lat,me.lon];if(meMarker)meMarker.setLatLng(ll);else meMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]}),interactive:false,zIndexOffset:1000}).addTo(map)}
 function locate(){
-  if(!navigator.geolocation){setStatus('Location is not available in this browser.');return}
-  setStatus('<span class="spin"></span> Finding you…');
+  if(!navigator.geolocation){setStatus(t('Location is not available in this browser.'));return}
+  setStatus(`<span class="spin"></span> ${t('Finding you…')}`);
   navigator.geolocation.getCurrentPosition(p=>{me={lat:p.coords.latitude,lon:p.coords.longitude};LS.set('me',me);showMe();map&&map.setView([me.lat,me.lon],13)},
-    ()=>setStatus('Location blocked — search a town instead, or allow location for this site.'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+    ()=>setStatus(t('Location blocked — search a town instead, or allow location for this site.')),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 }
 
 /* ---------- filtering & rendering ---------- */
 const pass=s=>{
+  if(S.favOnly)return isFav(s);
   const c=compat(s);
   if(c==='maybe'&&!S.showMaybe)return false;
   if(c==='no'&&!S.showNo)return false;
   if(S.fast&&!isDC(s))return false;
+  if(S.openNow&&openState(s.hours)===false)return false;
+  if(S.h24&&!is24(s.hours))return false;
+  if(S.free&&!isFree(s.fee))return false;
   if(S.hidePriv&&/^(private|customers|no|permit)$/.test(s.access))return false;
   if(S.nets.length&&!S.nets.includes(appFor(s).k))return false;
   return true;
@@ -532,66 +704,78 @@ function setStatus(h){$('status').innerHTML=h.startsWith('<div')?h:`<div class="
 function render(msg){
   if(msg!==undefined)lastMsg=msg;
   if(cluster){
-    const want=new Set(),add=[],del=[];
+    const want=new Set(),adds=[],del=[];
     for(const s of ST.values()){if(!pass(s))continue;want.add(s.id);
-      if(!marks.has(s.id)){const m=L.marker([s.lat,s.lon],{icon:icon(s),title:s.name||appFor(s).app});m.on('click',()=>open(s.id));marks.set(s.id,m);add.push(m)}}
+      if(!marks.has(s.id)){const m=L.marker([s.lat,s.lon],{icon:icon(s),title:label(s)});m.on('click',()=>open(s.id));marks.set(s.id,m);adds.push(m)}}
     for(const [id,m] of marks)if(!want.has(id)){del.push(m);marks.delete(id)}
-    if(cluster.addLayers){if(del.length)cluster.removeLayers(del);if(add.length)cluster.addLayers(add)}
-    else{del.forEach(m=>cluster.removeLayer(m));add.forEach(m=>cluster.addLayer(m))}
+    if(cluster.addLayers){if(del.length)cluster.removeLayers(del);if(adds.length)cluster.addLayers(adds)}
+    else{del.forEach(m=>cluster.removeLayer(m));adds.forEach(m=>cluster.addLayer(m))}
   }
   renderChips();renderList();
 }
 function refreshIcons(){for(const [id,m] of marks){const s=ST.get(id);if(s)m.setIcon(icon(s))}}
 function renderChips(){
-  $('plugs').innerHTML=`<button class="chip" data-p="" aria-pressed="${!S.plugs.length&&!S.fast}">All</button>`+
-    PLUG_TYPES.map(p=>`<button class="chip" data-p="${p.k}" aria-pressed="${S.plugs.includes(p.k)}">${p.name} <small>${p.sub}</small></button>`).join('')+
-    `<button class="chip" data-p="fast" aria-pressed="${!!S.fast}">${BOLT} Fast DC only</button>`;
+  const car=carById(S.car);
+  $('carName').textContent=car?car.name.replace(/^(Volkswagen|Mercedes|Mitsubishi) /,''):t('Choose car');
+  const ch=(attr,on,html)=>`<button class="chip" ${attr} aria-pressed="${!!on}">${html}</button>`;
+  $('plugs').innerHTML=ch('data-p=""',!S.plugs.length,t('All'))+
+    PLUG_TYPES.map(p=>ch(`data-p="${p.k}"`,S.plugs.includes(p.k),`${p.k==='sch'&&LANG==='bg'?'Шуко':p.name} <small>${p.sub==='socket'?t('socket'):p.sub}</small>`)).join('')+
+    '<span class="sep"></span>'+
+    ch('data-f="fast"',S.fast,`${BOLT} ${t('Fast DC')}`)+ch('data-f="openNow"',S.openNow,t('Open now'))+ch('data-f="h24"',S.h24,'24/7')+ch('data-f="free"',S.free,t('Free'));
   const counts={};for(const s of ST.values()){const k=appFor(s).k;counts[k]=(counts[k]||0)+1}
   const list=[...APPS,OTHER].filter(a=>counts[a.k]||S.nets.includes(a.k));
-  $('chips').innerHTML=`<button class="chip" data-n="" aria-pressed="${!S.nets.length}">All networks</button>`+
-    list.map(a=>`<button class="chip" data-n="${a.k}" aria-pressed="${S.nets.includes(a.k)}"><span class="dot" style="background:${a.c}"></span>${esc(a.other?'Other':a.app)}</button>`).join('');
+  $('chips').innerHTML=ch('data-n="fav"',S.favOnly,`★ ${t('Saved')}${S.favs.length?` <small>${S.favs.length}</small>`:''}`)+
+    ch('data-n=""',!S.nets.length&&!S.favOnly,t('All networks'))+
+    list.map(a=>ch(`data-n="${a.k}"`,S.nets.includes(a.k),`<span class="dot" style="background:${a.c}"></span>${esc(a.other?t('Other'):a.app)}`)).join('');
 }
 function origin(){if(me&&map&&map.getBounds().pad(.5).contains([me.lat,me.lon]))return me;if(map){const c=map.getCenter();return {lat:c.lat,lon:c.lng,center:true}}return me}
-function label(s){return s.name||s.op||s.brand||s.net||'Charging station'}
-function badge(c,txt){const cls=c==='yes'?'p-yes':c==='maybe'?'p-maybe':c==='off'?'p-kw':'p-no';return `<span class="pill ${cls}">${esc(txt||(c==='yes'?'Fits your plug':c==='maybe'?'Plugs unknown':'No '+plugNames()))}</span>`}
-const plugNames=()=>S.plugs.map(k=>PLUG_TYPES.find(p=>p.k===k).name).join(' / ');
-const powerPill=s=>s.dcKW?`<span class="pill p-dc">DC ${esc(Math.round(s.dcKW))} kW</span>`:isDC(s)?'<span class="pill p-dc">DC fast</span>':s.acKW?`<span class="pill p-kw">AC ${esc(+s.acKW.toFixed(1))} kW</span>`:'';
-const fmtKm=d=>d==null?'':d<1?Math.round(d*1000)+' m':(d<10?d.toFixed(1):Math.round(d))+' km';
-const netName=s=>{const a=appFor(s);return a.other?(s.op||s.net||s.brand||'Unknown network'):a.app};
+function label(s){return s.name||s.op||s.brand||s.net||t('Charging station')}
+const plugNames=()=>S.plugs.map(k=>{const p=PLUG_TYPES.find(p=>p.k===k);return k==='sch'&&LANG==='bg'?'Шуко':p.name}).join(' / ');
+function badge(c,txt){const cls=c==='yes'?'p-yes':c==='maybe'?'p-maybe':c==='off'?'p-kw':'p-no';return `<span class="pill ${cls}">${esc(txt||(c==='maybe'?t('Plugs unknown'):t('No {p}',{p:plugNames()})))}</span>`}
+const powerPill=s=>s.dcKW?`<span class="pill p-dc">DC ${esc(Math.round(s.dcKW))} kW</span>`:isDC(s)?`<span class="pill p-dc">${t('Fast DC')}</span>`:s.acKW?`<span class="pill p-kw">AC ${esc(+s.acKW.toFixed(1))} kW</span>`:'';
+const fmtKm=unitKm;
+const netName=s=>{const a=appFor(s);return a.other?(s.op||s.net||s.brand||t('Unknown network')):a.app};
+function headline(n){
+  if(S.favOnly)return LANG==='bg'?(n===1?'запазена станция':'запазени станции'):(n===1?'saved station':'saved stations');
+  if(LANG==='bg')return `${n===1?'зарядна станция':'зарядни станции'}${S.fast?' с бързо DC':''}${S.plugs.length?' с '+plugNames():''} тук`;
+  return `${S.fast?'fast DC charger':'charger'}${n===1?'':'s'}${S.plugs.length?' with '+plugNames():''} here`;
+}
 function renderList(){
   const v=visible(),o=origin();
   if(o)v.forEach(s=>s._d=dist(o.lat,o.lon,s.lat,s.lon));
   v.sort((a,b)=>(compat(a)==='yes'?0:1)-(compat(b)==='yes'?0:1)||(a._d||0)-(b._d||0));
-  const ok=v.filter(s=>compat(s)==='yes').length;
-  const what=(S.fast?'fast DC charger':'charger')+(ok===1?'':'s')+(S.plugs.length?' with '+plugNames():'')+' here';
-  if(!busy)setStatus(`<div class="hl"><big>${ok}</big><span>${esc(what)}</span></div>
-    <div class="meta"><span>${v.length} on the map</span>${o?.center?'<span>Distances from map centre</span>':'<span>Distances from you</span>'}${SNAP&&SNAP.date?`<span>Data ${esc(SNAP.date)}</span>`:''}</div>`+
-    (lastMsg?`<div class="warnline"><span>${esc(lastMsg)}</span><button class="rt" id="retry" type="button">Retry</button></div>`:''));
+  const ok=S.favOnly?v.length:v.filter(s=>compat(s)==='yes').length;
+  if(!busy)setStatus(`<div class="hl"><big>${ok}</big><span>${esc(headline(ok))}</span></div>
+    <div class="meta"><span>${t('{n} on the map',{n:v.length})}</span><span>${o?.center?t('Distances from map centre'):t('Distances from you')}</span>${SNAP&&SNAP.date?`<span>${t('Data {d}',{d:esc(SNAP.date)})}</span>`:''}</div>`+
+    (lastMsg?`<div class="warnline"><span>${esc(lastMsg)}</span><button class="rt" id="retry" type="button">${t('Retry')}</button></div>`:''));
+  const empty=S.favOnly&&!S.favs.length?`${t('No saved stations yet.')}<br>${t('Open a station and tap the star to save it.')}`
+    :map&&map.getZoom()<8?t('Zoom in to see chargers.'):`${t('No matching chargers here.')}<br>${t('Zoom out, or change the filters.')}`;
   $('list').innerHTML=v.length?v.slice(0,80).map(s=>{const a=appFor(s),c=compat(s);return `<li tabindex="0" data-id="${esc(s.id)}">
     <span class="tile" style="background:${a.c};color:${a.t}">${BOLT}</span>
-    <span class="nm">${esc(label(s))}</span><span class="km">${fmtKm(s._d)}</span>
-    <span class="sub">${c==='yes'?'':badge(c)}<span>${esc(netName(s))}${plugList(s).length?' · '+esc(plugList(s).join(', ')):''}</span>${powerPill(s)}${s.down?badge('no','Reported broken'):''}</span></li>`}).join(''):
-    `<li class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${map&&map.getZoom()<8?'Zoom in to see chargers.':'No matching chargers here.<br>Zoom out, or change the plug or network filter.'}</li>`;
+    <span class="nm">${isFav(s)?'<span class="fv">★</span> ':''}${esc(label(s))}</span><span class="km">${fmtKm(s._d)}</span>
+    <span class="sub">${c==='yes'?'':badge(c)}<span>${esc(netName(s))}${plugList(s).length?' · '+esc(plugList(s).join(', ')):''}</span>${powerPill(s)}${openState(s.hours)===false?`<span class="pill p-no">${t('Closed now')}</span>`:''}${s.down?badge('no',t('Reported broken')):''}</span></li>`}).join(''):
+    `<li class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${empty}</li>`;
 }
 
-/* ---------- detail ---------- */
+/* ---------- station sheet ---------- */
 function sockets(s){
   const r=[];
   const mine=k=>!S.plugs.length||S.plugs.includes(k)?'yes':'off';
-  if(s.t2)r.push([`Type 2 socket ×${s.t2}`,'AC · bring your cable',mine('t2')]);
-  if(s.t2c)r.push([`Type 2 with cable ×${s.t2c}`,'AC · cable attached',mine('t2')]);
-  if(s.ccs)r.push([`CCS2 ×${s.ccs}`,'DC fast · cable attached',mine('ccs')]);
-  if(s.cha)r.push([`CHAdeMO ×${s.cha}`,'DC fast · cable attached',mine('cha')]);
-  if(s.sch)r.push([`Schuko ×${s.sch}`,'Household socket',mine('sch')]);
+  if(s.t2)r.push([t('Type 2 socket ×{n}',{n:s.t2}),t('AC · bring your cable'),mine('t2')]);
+  if(s.t2c)r.push([t('Type 2 with cable ×{n}',{n:s.t2c}),t('AC · cable attached'),mine('t2')]);
+  if(s.ccs)r.push([`CCS2 ×${s.ccs}`,t('DC fast · cable attached'),mine('ccs')]);
+  if(s.cha)r.push([`CHAdeMO ×${s.cha}`,t('DC fast · cable attached'),mine('cha')]);
+  if(s.sch)r.push([t('Schuko ×{n}',{n:s.sch}),t('Household socket'),mine('sch')]);
   return r;
 }
+let openId=null;
 function open(id){
   const s=ST.get(id);if(!s)return;
+  openId=id;
   const a=appFor(s),c=compat(s),o=origin();
   const ll=s.lat+','+s.lon;
   const payApp=a.other?PLUGSHARE:a, link=storeLink(payApp);
   const plugs=(s.t2||0)+(s.t2c||0)+(s.ccs||0)+(s.cha||0)+(s.sch||0);
-  // rough charging-time estimate, only when the person entered their car in Settings
   const bat=+S.bat||0, okPlug=k=>!S.plugs.length||S.plugs.includes(k);
   let est=null;
   if(bat){
@@ -600,22 +784,25 @@ function open(id){
     if(dcOk){const kw=Math.min(+S.carDc,s.dcKW||50);est={kw,h:bat*.7/(kw*.85),span:'10 → 80%',mode:'DC'}}
     else if(acOk){const kw=Math.min(+S.carKw,s.acKW||+S.carKw);est={kw,h:bat*.9/kw,span:'10 → 100%',mode:'AC'}}
   }
-  const fmtH=h=>h<1?Math.round(h*60)+' min':h.toFixed(1)+' h';
-  const maxP=s.dcKW?'DC '+Math.round(s.dcKW)+' kW':s.acKW?'AC '+(+s.acKW.toFixed(1))+' kW':isDC(s)?'DC fast':'—';
+  const maxP=s.dcKW?'DC '+Math.round(s.dcKW)+' kW':s.acKW?'AC '+(+s.acKW.toFixed(1))+' kW':isDC(s)?t('Fast DC'):'—';
+  const os=openState(s.hours);
+  const feeTxt=s.fee==='yes'?t('Paid'):isFree(s.fee)?t('Free of charge'):s.fee;
   $('dT').innerHTML=`<span class="tile" style="background:${a.c};color:${a.t}">${BOLT}</span>
     <div><h2>${esc(label(s))}</h2><div class="op">${esc(netName(s))}${s.addr?' · '+esc(s.addr):''}</div></div>`;
+  $('favBtn').setAttribute('aria-pressed',isFav(s));
   $('dB').innerHTML=`
    ${link?`<a class="cta" href="${link}" style="background:${payApp.c};color:${payApp.t}">
       <span class="ic">${BOLT.replace('<svg','<svg width="22" height="22"')}</span>
-      <span>${a.other?'Find how to pay in PlugShare':'Charge &amp; pay in '+esc(a.app)}<small>${a.other?'Operator unknown — PlugShare shows the app for this station':'Start the session and pay in the '+esc(a.app)+' app'}</small></span><span class="arr">›</span></a>
-     <p class="hint">${IS_ANDROID?'Opens Google Play — tap Open if you have the app.':'Opens the App Store page — tap <b>Open</b> if the app is installed.'}</p>`
-    :`<div class="cta" style="background:${a.c};color:${a.t}"><span class="ic">${BOLT.replace('<svg','<svg width="22" height="22"')}</span><span>Pay with ${esc(a.app)}<small>Card, RFID or the operator's app at the station</small></span></div><p class="hint"></p>`}
+      <span>${a.other?t('Find how to pay in PlugShare'):esc(t('Charge & pay in {a}',{a:a.app}))}<small>${a.other?t('Operator unknown — PlugShare shows the app for this station'):esc(t('Start the session and pay in the {a} app',{a:a.app}))}</small></span><span class="arr">›</span></a>
+     <p class="hint">${IS_ANDROID?t('Opens Google Play — tap Open if you have the app.'):t('Opens the App Store page — tap <b>Open</b> if the app is installed.')}</p>`
+    :`<div class="cta" style="background:${a.c};color:${a.t}"><span class="ic">${BOLT.replace('<svg','<svg width="22" height="22"')}</span><span>${esc(t('Pay with {a}',{a:a.app}))}<small>${t("Card, RFID or the operator's app at the station")}</small></span></div><p class="hint"></p>`}
+   ${c==='no'?`<p class="warnline" style="margin:0 0 12px;color:var(--bad)">${t("Doesn't have your plug")}</p>`:''}
    <div id="live"></div>
    <div class="facts">
-     <div class="fact"><b>${esc(maxP)}</b><span>Max power</span></div>
-     ${est?`<div class="fact"><b>~${esc(fmtH(est.h))}</b><span>Your car ${esc(est.span)}</span></div>`
-          :`<div class="fact"><b>${plugs||'—'}</b><span>${plugs===1?'Plug':'Plugs'}</span></div>`}
-     <div class="fact"><b>${o?esc(fmtKm(dist(o.lat,o.lon,s.lat,s.lon))):'—'}</b><span>${o?.center?'From map centre':'Away'}</span></div>
+     <div class="fact"><b>${esc(maxP)}</b><span>${t('Max power')}</span></div>
+     ${est?`<div class="fact"><b>~${esc(unitH(est.h))}</b><span>${esc(t('Your car {span}',{span:est.span}))}</span></div>`
+          :`<div class="fact"><b>${plugs||'—'}</b><span>${plugs===1?t('Plug'):t('Plugs')}</span></div>`}
+     <div class="fact"><b>${o?esc(fmtKm(dist(o.lat,o.lon,s.lat,s.lon))):'—'}</b><span>${o?.center?t('From map centre'):t('Away')}</span></div>
    </div>
    <div class="nav">
      <a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${ll}">Google</a>
@@ -623,29 +810,30 @@ function open(id){
      <a class="btn" href="https://maps.apple.com/?daddr=${ll}&dirflg=d">Apple</a>
    </div>
    <table><tbody>
-    ${S.plugs.length?`<tr><th>Your plug</th><td>${badge(c)}</td></tr>`:''}
-    ${sockets(s).map(r=>`<tr><th>${esc(r[0])}</th><td>${badge(r[2],r[1])}</td></tr>`).join('')||'<tr><th>Plugs</th><td>Not listed — check on arrival</td></tr>'}
-    ${est?`<tr><th>Your car here</th><td>${esc(est.mode)} ~${esc(+est.kw.toFixed(1))} kW · ${esc(fmtH(est.h))} for ${esc(est.span)}</td></tr>`:''}
-    ${s.acKW?`<tr><th>Station AC power</th><td>${esc(+s.acKW.toFixed(1))} kW</td></tr>`:''}
-    ${s.dcKW?`<tr><th>Station DC power</th><td>${esc(+s.dcKW.toFixed(0))} kW</td></tr>`:''}
-    ${s.cap?`<tr><th>Charging points</th><td>${esc(s.cap)}</td></tr>`:''}
-    ${s.hours?`<tr><th>Hours</th><td>${esc(s.hours==='24/7'?'Open 24/7':s.hours)}</td></tr>`:''}
-    ${s.fee?`<tr><th>Cost</th><td>${esc(s.fee==='yes'?'Paid':s.fee==='no'?'Free':s.fee)}</td></tr>`:''}
-    ${s.access&&s.access!=='yes'?`<tr><th>Access</th><td>${esc(s.access)}</td></tr>`:''}
-    ${s.down?`<tr><th>Status</th><td style="color:var(--bad)">Reported not working</td></tr>`:''}
+    ${sockets(s).map(r=>`<tr><th>${esc(r[0])}</th><td>${badge(r[2],r[1])}</td></tr>`).join('')||`<tr><th>${t('Plugs')}</th><td>${t('Not listed — check on arrival')}</td></tr>`}
+    ${est?`<tr><th>${t('Your car here')}</th><td>${esc(t('{m} ~{kw} kW · {h} for {span}',{m:est.mode,kw:+est.kw.toFixed(1),h:unitH(est.h),span:est.span}))}</td></tr>`:''}
+    ${s.acKW?`<tr><th>${t('Station AC power')}</th><td>${esc(+s.acKW.toFixed(1))} kW</td></tr>`:''}
+    ${s.dcKW?`<tr><th>${t('Station DC power')}</th><td>${esc(+s.dcKW.toFixed(0))} kW</td></tr>`:''}
+    ${s.cap?`<tr><th>${t('Charging points')}</th><td>${esc(s.cap)}</td></tr>`:''}
+    ${s.hours?`<tr><th>${t('Hours')}</th><td>${is24(s.hours)?t('Open 24/7'):esc(s.hours)+(os===true?` · <span style="color:var(--ok)">${t('Open now ✓')}</span>`:os===false?` · <span style="color:var(--bad)">${t('Closed now')}</span>`:'')}</td></tr>`:''}
+    ${s.fee?`<tr><th>${t('Cost')}</th><td>${esc(feeTxt)}</td></tr>`:''}
+    ${s.access&&s.access!=='yes'?`<tr><th>${t('Access')}</th><td>${esc(s.access)}</td></tr>`:''}
+    ${s.down?`<tr><th>${t('Status')}</th><td style="color:var(--bad)">${t('Reported not working')}</td></tr>`:''}
    </tbody></table>
-   <p class="note">Source: <a href="${esc(s.url)}">${esc(s.src)}</a>${s.alsoOcm?` + <a href="${esc(s.alsoOcm)}">Open Charge Map</a>`:''}.</p>`;
-  $('dlg').showModal();
+   <p class="note">${t('Source')}: <a href="${esc(s.url)}">${esc(s.src)}</a>${s.alsoOcm?` + <a href="${esc(s.alsoOcm)}">Open Charge Map</a>`:''}.</p>`;
+  if(!$('dlg').open)$('dlg').showModal();
   liveStatus(s,a);
 }
 
 /* ---------- live free / busy (TomTom EV Charging Stations Availability) ---------- */
-const TOMTOM_KEY='WJ9owHlppGpY4UtAZcE8OFsvbfrz10rJ'; // paste a TomTom API key here to give live status to everyone who uses the app
-const ttKey=()=>S.ttKey||TOMTOM_KEY;
+const TOMTOM_KEY=''; // or put the key in config.js: window.BC_CONFIG={tomtomKey:'…'}
+const CFG=window.BC_CONFIG||{};
+const ttKey=()=>S.ttKey||CFG.tomtomKey||TOMTOM_KEY;
+if(!S.ocmKey&&CFG.ocmKey)S.ocmKey=CFG.ocmKey;
 const TT_TYPES={IEC62196Type2Outlet:['Type 2 socket','t2'],IEC62196Type2CableAttached:['Type 2 cable','t2'],IEC62196Type2CCS:['CCS2','ccs'],Chademo:['CHAdeMO','cha'],
   StandardHouseholdCountrySpecific:['Household socket','sch'],Tesla:['Tesla','ccs'],IEC62196Type1:['Type 1',''],IEC62196Type1CCS:['CCS1',''],IEC60309AC3PhaseRed:['Industrial 3-phase',''],IEC60309AC1PhaseBlue:['Industrial (blue)',''],IEC62196Type3:['Type 3','']};
-const TT_IDS=LS.get('ttids',{}); // our station id -> {id: TomTom chargingAvailability id or null, ts}
-const LIVE=new Map(); // short cache so reopening a station doesn't spend requests
+const TT_IDS=LS.get('ttids',{});
+const LIVE=new Map();
 let liveFor=null;
 async function ttGet(url){
   const r=await fetch(url);
@@ -664,71 +852,120 @@ async function ttFind(s){
   TT_IDS[s.id]={id:id||null,ts:Date.now()};LS.set('ttids',TT_IDS);
   return id;
 }
+const ttName=type=>{const n=(TT_TYPES[type]||[type])[0];return LANG==='bg'?({'Type 2 socket':'Type 2 гнездо','Type 2 cable':'Type 2 с кабел','Household socket':'Битов контакт'}[n]||n):n};
 async function liveStatus(s,a){
   const el=$('live');if(!el)return;
   liveFor=s.id;
-  const appName=a.other?'the operator’s':esc(a.app);
-  if(!ttKey()){el.innerHTML=`<div class="live"><div class="ls">Live free / busy isn't switched on. Check it in ${appName} app.</div></div>`;return}
+  const appName=a.other?t('the operator’s'):esc(a.app);
+  if(!ttKey()){el.innerHTML=`<div class="live"><div class="ls">${t("Live free / busy isn't switched on. Check it in {a} app.",{a:appName})}</div></div>`;return}
   const show=h=>{if(liveFor===s.id&&$('live'))$('live').innerHTML=h};
   const cached=LIVE.get(s.id);
-  if(cached&&Date.now()-cached.ts<120000){show(cached.html);return}
-  show(`<div class="live"><div class="lh"><span class="spin"></span> Checking live status…</div></div>`);
+  if(cached&&Date.now()-cached.ts<120000&&cached.lang===LANG&&cached.plugs===S.plugs.join()){show(cached.html);return}
+  show(`<div class="live"><div class="lh"><span class="spin"></span> ${t('Checking live status…')}</div></div>`);
   try{
     const id=await ttFind(s);
-    if(!id){show(`<div class="live"><div class="lh"><span class="ld" style="background:var(--mute)"></span>No live status</div><div class="ls">This station doesn't share free / busy data. Check it in ${appName} app.</div></div>`);return}
+    if(!id){show(`<div class="live"><div class="lh"><span class="ld" style="background:var(--mute)"></span>${t('No live status')}</div><div class="ls">${t("This station doesn't share free / busy data. Check it in {a} app.",{a:appName})}</div></div>`);return}
     const j=await ttGet(`https://api.tomtom.com/search/2/chargingAvailability.json?key=${encodeURIComponent(ttKey())}&chargingAvailability=${encodeURIComponent(id)}`);
     const cons=(j.connectors||[]).filter(c=>c.total);
-    if(!cons.length){show(`<div class="live"><div class="lh"><span class="ld" style="background:var(--mute)"></span>No live status right now</div><div class="ls">Check it in ${appName} app.</div></div>`);return}
-    // count only the plugs the driver chose, when they chose any
+    if(!cons.length){show(`<div class="live"><div class="lh"><span class="ld" style="background:var(--mute)"></span>${t('No live status right now')}</div><div class="ls">${t('Check it in {a} app.',{a:appName})}</div></div>`);return}
     const mineOnly=S.plugs.length&&cons.some(c=>S.plugs.includes((TT_TYPES[c.type]||[])[1]));
     const use=mineOnly?cons.filter(c=>S.plugs.includes((TT_TYPES[c.type]||[])[1])):cons;
     const sum=k=>use.reduce((n,c)=>n+(c.availability?.current?.[k]||0),0);
     const total=use.reduce((n,c)=>n+c.total,0),av=sum('available'),oc=sum('occupied')+sum('reserved'),oos=sum('outOfService'),unk=sum('unknown');
-    let cls='',dot='var(--mute)',head='Status unknown';
-    if(av>0){cls='free';dot='var(--ok)';head=`${av} of ${total} free now`}
-    else if(oc>0){cls='busy';dot='var(--bad)';head=total===1?'In use right now':`All ${total} in use`}
-    else if(oos>0&&oos===total){cls='busy';dot='var(--bad)';head='Out of service'}
-    else if(unk===total){head='Live status unknown'}
-    const rows=cons.map(c=>{const t=TT_TYPES[c.type]||[c.type,''],cur=c.availability?.current||{};
-      const parts=[cur.available?`<span style="color:var(--ok)">${cur.available} free</span>`:'',(cur.occupied||0)+(cur.reserved||0)?`<span style="color:var(--bad)">${(cur.occupied||0)+(cur.reserved||0)} in use</span>`:'',cur.outOfService?`${cur.outOfService} broken`:'',cur.unknown?`${cur.unknown} unknown`:''].filter(Boolean).join(' · ');
-      return `<div class="lr"><b>${esc(t[0])} ×${esc(c.total)}</b><span>${parts||'—'}</span></div>`}).join('');
+    let cls='',dot='var(--mute)',head=t('Status unknown');
+    if(av>0){cls='free';dot='var(--ok)';head=t('{av} of {t} free now',{av,t:total})}
+    else if(oc>0){cls='busy';dot='var(--bad)';head=total===1?t('In use right now'):t('All {t} in use',{t:total})}
+    else if(oos>0&&oos===total){cls='busy';dot='var(--bad)';head=t('Out of service')}
+    else if(unk===total){head=t('Live status unknown')}
+    const rows=cons.map(c=>{const cur=c.availability?.current||{},busyN=(cur.occupied||0)+(cur.reserved||0);
+      const parts=[cur.available?`<span style="color:var(--ok)">${t('{n} free',{n:cur.available})}</span>`:'',busyN?`<span style="color:var(--bad)">${t('{n} in use',{n:busyN})}</span>`:'',cur.outOfService?t('{n} broken',{n:cur.outOfService}):'',cur.unknown?t('{n} unknown',{n:cur.unknown}):''].filter(Boolean).join(' · ');
+      return `<div class="lr"><b>${esc(ttName(c.type))} ×${esc(c.total)}</b><span>${parts||'—'}</span></div>`}).join('');
     const html=`<div class="live ${cls}"><div class="lh"><span class="ld" style="background:${dot}"></span>${esc(head)}</div>
-      <div class="ls">${mineOnly?'Counting your plug type · ':''}Live data via TomTom, updated every few minutes</div>${rows}</div>`;
-    LIVE.set(s.id,{ts:Date.now(),html});show(html);
+      <div class="ls">${mineOnly?t('Counting your plug type · '):''}${t('Live data via TomTom, updated every few minutes')}</div>${rows}</div>`;
+    LIVE.set(s.id,{ts:Date.now(),html,lang:LANG,plugs:S.plugs.join()});show(html);
   }catch(e){
-    show(`<div class="live"><div class="ls">${e.message==='key'?'The TomTom key was refused — check it in Settings.':e.message==='busy'?'Live status is busy — try again in a minute.':'Couldn’t load live status. Check it in '+appName+' app.'}</div></div>`);
+    show(`<div class="live"><div class="ls">${e.message==='key'?t('The TomTom key was refused — check it in Settings.'):e.message==='busy'?t('Live status is busy — try again in a minute.'):t("Couldn't load live status. Check it in {a} app.",{a:appName})}</div></div>`);
   }
 }
+
+/* ---------- car picker ---------- */
+function renderCars(){
+  const q=$('cq').value.trim().toLowerCase();
+  const hits=CARS.filter(c=>!q||c.name.toLowerCase().includes(q));
+  const pn=k=>PLUG_TYPES.find(p=>p.k===k).name;
+  $('clist').innerHTML=hits.map(c=>`<li><button type="button" data-car="${c.id}" aria-pressed="${S.car===c.id}">
+    <b>${esc(c.name)}${c.kind==='phev'?` <small>· ${t('plug-in hybrid')}</small>`:''}</b>
+    <span>${c.plugs.map(pn).join(' + ')} · AC ${c.ac} kW${c.dc?` · DC ${c.dc} kW`:''}</span></button></li>`).join('')||`<li class="hint" style="padding:10px 4px">${t('No match — use “Other car” below.')}</li>`;
+}
+function afterCar(){if(!me&&location.protocol==='https:')locate()}
+function openCars(){$('cq').value='';renderCars();if(!$('cdlg').open)$('cdlg').showModal()}
+$('cq').addEventListener('input',renderCars);
+$('clist').addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(!b)return;useCar(carById(b.dataset.car));$('cdlg').close();LIVE.clear();refreshIcons();render();afterCar()});
+$('cOther').onclick=()=>{S.car='other';save();$('cdlg').close();render();afterCar()};
+$('cSkip').onclick=()=>{S.car='skip';S.plugs=[];save();$('cdlg').close();refreshIcons();render();afterCar()};
+$('cX').onclick=()=>{$('cdlg').close();if(!S.car){S.car='skip';save()}afterCar()};
+$('carBtn').onclick=openCars;
+
+/* ---------- legend ---------- */
+function openLegend(){
+  const nets=[...APPS].filter(a=>[...ST.values()].some(s=>appFor(s).k===a.k)).slice(0,10);
+  const pin=(st,extra='')=>`<span class="pin ${st}" style="background:#1b4dff;color:#fff;width:26px;height:26px;display:inline-grid;flex:none">${BOLT}${extra}</span>`;
+  $('lB').innerHTML=`<ul class="lg">
+    <li><span class="lgdots">${nets.map(a=>`<span class="dot" style="background:${a.c};width:14px;height:14px"></span>`).join('')}</span><span>${t('Pin colour = charging network')}<br><small>${nets.map(a=>esc(a.app)).join(' · ')}</small></span></li>
+    <li><span class="pin" style="background:${OTHER.c};color:#fff;width:26px;height:26px;display:inline-grid;flex:none">${BOLT}</span><span>${t('Grey pin: other or unknown network')}</span></li>
+    <li>${pin('maybe')}<span>${t('Dashed outline: plugs not listed')}</span></li>
+    <li>${pin('no')}<span>${t('Faded pin: doesn’t have your plug')}</span></li>
+    <li>${pin('','<i class="fast"></i>')}<span>${t('Orange dot: fast DC charging')}</span></li>
+    <li>${pin('','<i class="star">★</i>')}<span>${t('Star: saved station')}</span></li>
+    <li><span class="lgc">12</span><span>${t('Number bubble: several stations — zoom in')}</span></li>
+    <li><span class="me" style="flex:none;margin:0 4px"></span><span>${t('Blue dot: you')}</span></li></ul>
+    <p class="note">${t('Tap a pin for live free / busy, plugs and directions.')}</p>`;
+  $('ldlg').showModal();
+}
+$('lX').onclick=()=>$('ldlg').close();
 
 /* ---------- search (Nominatim) ---------- */
 $('find').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('q').value.trim();if(!q||!map)return;
-  setStatus('<span class="spin"></span> Searching…');
-  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=en&countrycodes=bg,gr,ro,rs,mk,tr&q='+encodeURIComponent(q));
+  setStatus(`<span class="spin"></span> ${t('Searching…')}`);
+  try{const base='https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language='+LANG+'&q='+encodeURIComponent(q);
+    const r=await fetch(base+'&countrycodes=bg,gr,ro,rs,mk,tr');
     const j=await r.json();
-    if(!j.length){const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=en&q='+encodeURIComponent(q));j.push(...await r2.json())}
+    if(!j.length){const r2=await fetch(base);j.push(...await r2.json())}
     if(j.length){const p=j[0];if(p.boundingbox){const bb=p.boundingbox.map(Number);map.fitBounds([[bb[0],bb[2]],[bb[1],bb[3]]],{maxZoom:14})}else map.setView([+p.lat,+p.lon],13);$('q').blur()}
-    else setStatus('Place not found.');
-  }catch(err){setStatus('Search failed — check connection.')}
+    else setStatus(t('Place not found.'));
+  }catch(err){setStatus(t('Search failed — check connection.'))}
 });
 
 /* ---------- events ---------- */
 $('list').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(!li)return;const s=ST.get(li.dataset.id);if(map&&s)map.setView([s.lat,s.lon],Math.max(map.getZoom(),15));open(li.dataset.id)});
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-id]');li&&li.click()}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const n=b.dataset.n;
-  if(!n)S.nets=[];else S.nets=S.nets.includes(n)?S.nets.filter(x=>x!==n):[...S.nets,n];save();render()});
+  if(n==='fav'){S.favOnly=!S.favOnly;
+    if(S.favOnly&&map){const pts=S.favs.map(id=>ST.get(id)).filter(Boolean);if(pts.length&&!pts.some(s=>map.getBounds().contains([s.lat,s.lon])))map.fitBounds(pts.map(s=>[s.lat,s.lon]),{maxZoom:14,padding:[40,40]})}}
+  else if(!n){S.nets=[];S.favOnly=false}
+  else{S.favOnly=false;S.nets=S.nets.includes(n)?S.nets.filter(x=>x!==n):[...S.nets,n]}
+  save();render()});
+$('plugs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  if(b.dataset.f){const f=b.dataset.f;S[f]=!S[f]}
+  else{const p=b.dataset.p;if(!p)S.plugs=[];else S.plugs=S.plugs.includes(p)?S.plugs.filter(x=>x!==p):[...S.plugs,p]}
+  save();LIVE.clear();refreshIcons();render()});
+$('favBtn').onclick=()=>{if(!openId)return;const s=ST.get(openId);
+  S.favs=S.favs.includes(openId)?S.favs.filter(x=>x!==openId):[...S.favs,openId];save();
+  $('favBtn').setAttribute('aria-pressed',S.favs.includes(openId));const m=marks.get(openId);if(m&&s)m.setIcon(icon(s));render()};
 $('dX').onclick=()=>$('dlg').close();$('sX').onclick=$('sOk').onclick=()=>$('sdlg').close();
-for(const d of [$('dlg'),$('sdlg')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
+for(const d of [$('dlg'),$('sdlg'),$('ldlg'),$('cdlg')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
 $('locBtn').onclick=locate;
 $('status').addEventListener('click',e=>{if(e.target.id==='retry'){lastMsg='';load(true)}});
-$('plugs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=b.dataset.p;
-  if(!p){S.plugs=[];S.fast=false}
-  else if(p==='fast')S.fast=!S.fast;
-  else S.plugs=S.plugs.includes(p)?S.plugs.filter(x=>x!==p):[...S.plugs,p];
-  save();refreshIcons();render()});
-$('setBtn').onclick=()=>{$('carKw').value=String(S.carKw||0);if(!$('carKw').value)$('carKw').value='0';$('bat').value=S.bat||'';$('carDc').value=S.carDc||'';$('showMaybe').checked=S.showMaybe;$('showNo').checked=S.showNo;$('hidePriv').checked=S.hidePriv;$('ocmKey').value=S.ocmKey;$('ttKey').value=S.ttKey||'';$('liveOsm').checked=!!S.liveOsm;
-  $('snapInfo').textContent=SNAP?`Using stations.json: ${SNAP.count} stations, data from ${SNAP.date||'unknown date'}.`:'No stations.json on this site yet — stations load live (often slow).';
-  $('sdlg').showModal()};
+function fillSettings(){
+  $('lang').value=LANG;const car=carById(S.car);$('setCar').textContent=car?car.name:t('None chosen');
+  $('carKw').value=String(S.carKw||0);if(!$('carKw').value)$('carKw').value='0';$('bat').value=S.bat||'';$('carDc').value=S.carDc||'';
+  $('showMaybe').checked=S.showMaybe;$('showNo').checked=S.showNo;$('hidePriv').checked=S.hidePriv;$('ocmKey').value=S.ocmKey;$('ttKey').value=S.ttKey||'';$('liveOsm').checked=!!S.liveOsm;
+  $('snapInfo').textContent=SNAP?t('{n} stations, data from {d}. Updated every night.',{n:SNAP.count.toLocaleString(),d:SNAP.date||'—'}):t('Stations load live (slower).');
+}
+$('setBtn').onclick=()=>{fillSettings();$('sdlg').showModal()};
+$('setCarBtn').onclick=()=>{$('sdlg').close();openCars()};
+$('lang').onchange=()=>{LANG=S.lang=$('lang').value;save();applyLang();fillSettings();render();LIVE.clear()};
 $('snapBtn').onclick=e=>{const k=$('ocmKey').value.trim();if(k!==S.ocmKey){S.ocmKey=k;save();if(snapJob)snapJob.ocm=null}buildSnapshot(e.currentTarget)};
 $('sdlg').addEventListener('close',()=>{
   const key=$('ocmKey').value.trim(),keyChanged=key!==S.ocmKey;
@@ -737,10 +974,12 @@ $('sdlg').addEventListener('close',()=>{
 });
 $('clr').onclick=()=>{ST.clear();CELLS={};persist();if(cluster)cluster.clearLayers();marks.clear();$('sdlg').close();SNAP=null;loadSnapshot().then(()=>{render();load()})};
 
-window.addEventListener('error',e=>setStatus('<span style="color:var(--bad)">Error:</span> '+esc(e.message||'script failed')));
-if(location.protocol==='file:')setStatus('<span style="color:var(--warn)">Opened as a local file.</span> Upload it (Netlify Drop) and open the https link for location and live data.');
+window.addEventListener('error',e=>setStatus(`<span style="color:var(--bad)">${t('Error:')}</span> `+esc(e.message||'script failed')));
+applyLang();
 try{initMap()}catch(e){setStatus('<span style="color:var(--bad)">Map error:</span> '+esc(e.message))}
-if(!me&&location.protocol==='https:')locate();
+renderChips();
+if(!S.car)setTimeout(openCars,600);
+else if(!me&&location.protocol==='https:')locate();
 }
 </script>
 </body>

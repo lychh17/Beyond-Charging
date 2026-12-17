@@ -26,6 +26,44 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
 
+      - name: Town list for search (places.json)
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -u
+          mkdir -p site pl
+          if curl -sf -m 120 "$BASE_URL/places.json" -o prevp.json && jq -e '.p|length>1000' prevp.json >/dev/null 2>&1; then HAVE_PREV=1; else HAVE_PREV=0; fi
+          # Towns rarely change: refresh on the 1st of each month or on "Run workflow"; otherwise reuse the list online
+          if [ "$HAVE_PREV" = 1 ] && [ "$EVENT" != "workflow_dispatch" ] && [ "$(date -u +%d)" != "01" ]; then
+            cp prevp.json site/places.json; echo "Reusing places.json ($(jq '.p|length' prevp.json) places)"; exit 0
+          fi
+          SERVERS="https://overpass.private.coffee/api/interpreter https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter"
+          UA="BeyondCharging/1.0 (personal EV charger map; https://github.com/${GITHUB_REPOSITORY})"
+          OK=1; i=0
+          for box in "41.2,22.3,44.3,28.7" "40.8,20.4,42.4,23.1" "42.2,18.8,46.2,23.1" "38.5,19.3,41.8,26.7" "34.7,19.3,38.5,29.7" "43.6,20.2,48.3,25.0" "43.6,25.0,48.3,29.8" "40.0,25.9,42.2,29.95"; do
+            i=$((i+1)); got=0
+            q="[out:json][timeout:180];node[\"place\"~\"^(city|town|village)$\"][\"name\"]($box);out;"
+            for attempt in 1 2 3 4; do
+              for url in $SERVERS; do
+                code=$(curl -sS -m 240 -A "$UA" -H "Accept: application/json" -H "Referer: https://github.com/${GITHUB_REPOSITORY}" \
+                       --data-urlencode "data=$q" "$url" -o "pl/$i.json" -w '%{http_code}' || echo 000)
+                if [ "$code" = 200 ] && jq -e '.elements|length>0' "pl/$i.json" >/dev/null 2>&1 \
+                   && ! jq -e '(.remark // "")|test("error|timed out|runtime";"i")' "pl/$i.json" >/dev/null 2>&1; then
+                  echo "box $i: $(jq '.elements|length' "pl/$i.json") places from $url"; got=1; sleep 5; break 2
+                fi
+                echo "box $i: failed on $url (HTTP $code)"; rm -f "pl/$i.json"
+              done
+              sleep $((attempt * 30))
+            done
+            [ "$got" = 1 ] || OK=0
+          done
+          if [ "$OK" = 0 ] && [ "$HAVE_PREV" = 1 ]; then cp prevp.json site/places.json; echo "Some boxes failed: keeping the old places.json"; exit 0; fi
+          ls pl/*.json >/dev/null 2>&1 || { echo "No town list available (search falls back to OpenStreetMap)"; exit 0; }
+          jq -s -c '{v:1,p:([.[]|.elements[]]|unique_by(.id)|map(select(.tags.name))
+                    |map([.tags.name,(.tags["name:en"]//""),((.lat*10000|round)/10000),((.lon*10000|round)/10000),({"city":1,"town":2,"village":3}[.tags.place]//3)]))}' pl/*.json > site/places.json
+          echo "places.json: $(jq '.p|length' site/places.json) places, $(du -h site/places.json | cut -f1)"
+
       - name: Download charging stations
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}

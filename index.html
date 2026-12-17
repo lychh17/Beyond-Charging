@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
 <style>
 :root{color-scheme:light dark;
 --bg:#f3f5fa;--card:#ffffff;--ink:#0f1626;--mute:#5d6678;--line:#e3e7ef;--soft:#eef2fb;
@@ -41,7 +42,7 @@ header{display:flex;gap:12px;align-items:center;padding:calc(10px + env(safe-are
 .brand svg{width:36px;height:36px;flex:none;border-radius:10px}
 .brand b{font:800 20px/1 "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
 .brand b span{color:var(--brand)}
-form#find{flex:1;display:flex;align-items:center;gap:8px;height:44px;border-radius:22px;background:var(--soft);padding:0 6px 0 14px;border:1px solid transparent}
+form#find{position:relative;flex:1;display:flex;align-items:center;gap:8px;height:44px;border-radius:22px;background:var(--soft);padding:0 6px 0 14px;border:1px solid transparent}
 form#find:focus-within{border-color:var(--brand);background:var(--card)}
 form#find svg{flex:none;color:var(--mute)}
 #q{flex:1;height:42px;border:0;background:transparent;font-size:16px;outline:none}
@@ -192,6 +193,10 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
 .clist button[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,transparent)}
 .clist b{font-weight:600}.clist small{font-weight:500;color:var(--mute)}
 .clist span{font-size:13px;color:var(--mute)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);z-index:700;max-height:60dvh;overflow:auto}
+.sugg button{width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.sugg button:hover,.sugg button.on{background:var(--soft)}
+.sugg small{color:var(--mute);font-size:12.5px;flex:none}
 </style>
 </head>
 <body>
@@ -204,6 +209,7 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search a town or address" data-tp="Search a town or address" aria-label="Search a place" autocomplete="off">
     <button class="ib go" type="submit" data-t="Go">Go</button>
+    <ul id="sugg" class="sugg" hidden></ul>
   </form>
   <button class="ib" id="locBtn" type="button" aria-label="Near me" data-ta="Near me"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button>
   <button class="ib" id="setBtn" type="button" aria-label="Settings" data-ta="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
@@ -261,6 +267,8 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
 
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script>
 {
@@ -334,7 +342,8 @@ const BG={
 '{n} free':'{n} свободни','{n} in use':'{n} заети','{n} broken':'{n} повредени','{n} unknown':'{n} неизвестни',
 'The TomTom key was refused — check it in Settings.':'TomTom ключът беше отказан — проверете го в Настройки.','Live status is busy — try again in a minute.':'Услугата е заета — опитайте след минута.',
 "Couldn't load live status. Check it in {a} app.":'Заетостта не се зареди. Проверете в приложението {a}.',"Live free / busy isn't switched on. Check it in {a} app.":'Данните за заетост не са включени. Проверете в приложението {a}.',
-'the operator’s':'на оператора',
+'Free or busy? Check in the {a} app before you drive there.':'Свободна ли е? Проверете в приложението {a}, преди да тръгнете.','Live data © TomTom (test mode)':'Данни на живо © TomTom (тестов режим)',
+'No places found.':'Няма намерени места.','City':'Град','Town':'Град','Village':'Село',
 'Which car do you drive?':'Каква кола карате?','We’ll show the chargers that fit it. Typical values — you can change them in Settings.':'Ще ви покажем зарядните станции, които ѝ пасват. Стойностите са типични — можете да ги промените в Настройки.',
 'Search your model':'Търсете модела си','Other car — I’ll choose the plug':'Друга кола — ще избера конектора','Skip — show all chargers':'Пропусни — покажи всички','plug-in hybrid':'плъгин хибрид',
 'No match — use “Other car” below.':'Няма съвпадение — изберете „Друга кола“ по-долу.',
@@ -660,9 +669,16 @@ function initMap(){
   if(!window.L){setStatus(`<span style="color:var(--bad)">${t('The map could not load.')}</span> ${t('Check your internet connection.')}`);return}
   const dark=matchMedia('(prefers-color-scheme: dark)').matches;
   map=L.map('map',{zoomControl:true}).setView(me?[me.lat,me.lon]:[42.6977,23.3219],me?13:12);
-  const attr='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+  const osm='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
   if(dark)$('map').classList.add('dk');
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:attr}).addTo(map);
+  let gl=false;try{const c=document.createElement('canvas');gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}
+  if(gl&&window.maplibregl&&L.maplibreGL){
+    // OpenFreeMap: free vector map, commercial use allowed, no key
+    L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',
+      attribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> '+osm}).addTo(map);
+  }else{
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:osm}).addTo(map); // fallback for phones without WebGL
+  }
   try{if(!L.markerClusterGroup)throw 0;cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,disableClusteringAtZoom:15,chunkedLoading:true})}catch(e){cluster=L.layerGroup()}
   map.addLayer(cluster);
   // "?" legend button on the map
@@ -832,8 +848,7 @@ const ttKey=()=>S.ttKey||CFG.tomtomKey||TOMTOM_KEY;
 if(!S.ocmKey&&CFG.ocmKey)S.ocmKey=CFG.ocmKey;
 const TT_TYPES={IEC62196Type2Outlet:['Type 2 socket','t2'],IEC62196Type2CableAttached:['Type 2 cable','t2'],IEC62196Type2CCS:['CCS2','ccs'],Chademo:['CHAdeMO','cha'],
   StandardHouseholdCountrySpecific:['Household socket','sch'],Tesla:['Tesla','ccs'],IEC62196Type1:['Type 1',''],IEC62196Type1CCS:['CCS1',''],IEC60309AC3PhaseRed:['Industrial 3-phase',''],IEC60309AC1PhaseBlue:['Industrial (blue)',''],IEC62196Type3:['Type 3','']};
-const TT_IDS=LS.get('ttids',{});
-const LIVE=new Map();
+try{localStorage.removeItem('ttids')}catch(e){} // earlier versions cached TomTom ids
 let liveFor=null;
 async function ttGet(url){
   const r=await fetch(url);
@@ -843,24 +858,20 @@ async function ttGet(url){
   return r.json();
 }
 async function ttFind(s){
-  const c=TT_IDS[s.id];
-  if(c&&Date.now()-c.ts<(c.id?30:7)*864e5)return c.id;
   const k=encodeURIComponent(ttKey());
   const pick=j=>{let best=null,bd=1e9;for(const r of j.results||[]){const id=r.dataSources?.chargingAvailability?.id;if(!id||!r.position)continue;const d=dist(s.lat,s.lon,r.position.lat,r.position.lon);if(d<bd&&d<.15){bd=d;best=id}}return best};
   let id=pick(await ttGet(`https://api.tomtom.com/search/2/nearbySearch/.json?key=${k}&lat=${s.lat}&lon=${s.lon}&radius=150&limit=20&categorySet=7309`).catch(e=>{if(e.message==='key'||e.message==='busy')throw e;return {}}));
   if(!id)id=pick(await ttGet(`https://api.tomtom.com/search/2/nearbySearch/.json?key=${k}&lat=${s.lat}&lon=${s.lon}&radius=120&limit=30`));
-  TT_IDS[s.id]={id:id||null,ts:Date.now()};LS.set('ttids',TT_IDS);
   return id;
 }
 const ttName=type=>{const n=(TT_TYPES[type]||[type])[0];return LANG==='bg'?({'Type 2 socket':'Type 2 гнездо','Type 2 cable':'Type 2 с кабел','Household socket':'Битов контакт'}[n]||n):n};
 async function liveStatus(s,a){
   const el=$('live');if(!el)return;
   liveFor=s.id;
-  const appName=a.other?t('the operator’s'):esc(a.app);
-  if(!ttKey()){el.innerHTML=`<div class="live"><div class="ls">${t("Live free / busy isn't switched on. Check it in {a} app.",{a:appName})}</div></div>`;return}
+  const appName=a.other?'PlugShare':esc(a.app);
+  // Live status uses a TomTom evaluation key, which may only be used for testing: show it on the owner's devices only
+  if(!ttKey()||!LS.get('admin',0)){el.innerHTML=`<div class="live"><div class="ls">${t('Free or busy? Check in the {a} app before you drive there.',{a:appName})}</div></div>`;return}
   const show=h=>{if(liveFor===s.id&&$('live'))$('live').innerHTML=h};
-  const cached=LIVE.get(s.id);
-  if(cached&&Date.now()-cached.ts<120000&&cached.lang===LANG&&cached.plugs===S.plugs.join()){show(cached.html);return}
   show(`<div class="live"><div class="lh"><span class="spin"></span> ${t('Checking live status…')}</div></div>`);
   try{
     const id=await ttFind(s);
@@ -881,8 +892,8 @@ async function liveStatus(s,a){
       const parts=[cur.available?`<span style="color:var(--ok)">${t('{n} free',{n:cur.available})}</span>`:'',busyN?`<span style="color:var(--bad)">${t('{n} in use',{n:busyN})}</span>`:'',cur.outOfService?t('{n} broken',{n:cur.outOfService}):'',cur.unknown?t('{n} unknown',{n:cur.unknown}):''].filter(Boolean).join(' · ');
       return `<div class="lr"><b>${esc(ttName(c.type))} ×${esc(c.total)}</b><span>${parts||'—'}</span></div>`}).join('');
     const html=`<div class="live ${cls}"><div class="lh"><span class="ld" style="background:${dot}"></span>${esc(head)}</div>
-      <div class="ls">${mineOnly?t('Counting your plug type · '):''}${t('Live data via TomTom, updated every few minutes')}</div>${rows}</div>`;
-    LIVE.set(s.id,{ts:Date.now(),html,lang:LANG,plugs:S.plugs.join()});show(html);
+      <div class="ls">${mineOnly?t('Counting your plug type · '):''}${t('Live data © TomTom (test mode)')}</div>${rows}</div>`;
+    show(html);
   }catch(e){
     show(`<div class="live"><div class="ls">${e.message==='key'?t('The TomTom key was refused — check it in Settings.'):e.message==='busy'?t('Live status is busy — try again in a minute.'):t("Couldn't load live status. Check it in {a} app.",{a:appName})}</div></div>`);
   }
@@ -900,7 +911,7 @@ function renderCars(){
 function afterCar(){if(!me&&location.protocol==='https:')locate()}
 function openCars(){$('cq').value='';renderCars();if(!$('cdlg').open)$('cdlg').showModal()}
 $('cq').addEventListener('input',renderCars);
-$('clist').addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(!b)return;useCar(carById(b.dataset.car));$('cdlg').close();LIVE.clear();refreshIcons();render();afterCar()});
+$('clist').addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(!b)return;useCar(carById(b.dataset.car));$('cdlg').close();refreshIcons();render();afterCar()});
 $('cOther').onclick=()=>{S.car='other';save();$('cdlg').close();render();afterCar()};
 $('cSkip').onclick=()=>{S.car='skip';S.plugs=[];save();$('cdlg').close();refreshIcons();render();afterCar()};
 $('cX').onclick=()=>{$('cdlg').close();if(!S.car){S.car='skip';save()}afterCar()};
@@ -924,16 +935,62 @@ function openLegend(){
 }
 $('lX').onclick=()=>$('ldlg').close();
 
-/* ---------- search (Nominatim) ---------- */
+/* ---------- town search: local list of cities, towns and villages (places.json, built every night) ---------- */
+const TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sht',ъ:'a',ь:'y',ю:'yu',я:'ya',
+  ђ:'dj',ј:'j',љ:'lj',њ:'nj',ћ:'c',џ:'dz',ѓ:'gj',ќ:'kj',ѕ:'dz',ѐ:'e',ѝ:'i',
+  α:'a',β:'v',γ:'g',δ:'d',ε:'e',ζ:'z',η:'i',θ:'th',ι:'i',κ:'k',λ:'l',μ:'m',ν:'n',ξ:'x',ο:'o',π:'p',ρ:'r',σ:'s',ς:'s',τ:'t',υ:'y',φ:'f',χ:'ch',ψ:'ps',ω:'o'};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const latin=s=>norm(s).replace(/[^\x00-\x7f]/g,c=>TR[c]??c);
+let PLACES=null,placesP=null;
+function loadPlaces(){
+  if(!placesP)placesP=fetch('places.json').then(r=>r.ok?r.json():null).then(j=>{
+    PLACES=(j&&j.p||[]).map(([n,en,lat,lon,ty])=>({n,en,lat,lon,ty,k:[norm(n),latin(n),norm(en),latin(en)].filter(Boolean)}));return PLACES}).catch(()=>PLACES=[]);
+  return placesP;
+}
+function findPlaces(q){
+  const a=norm(q).trim(),b=latin(q).trim();if(!a||!PLACES)return [];
+  const score=p=>{let best=9;for(const k of p.k){for(const x of [a,b]){if(!x)continue;
+    if(k===x)best=Math.min(best,0);else if(k.startsWith(x))best=Math.min(best,1);else if(k.includes(' '+x)||k.includes('-'+x))best=Math.min(best,2)}}return best};
+  const o=me||(map?{lat:map.getCenter().lat,lon:map.getCenter().lng}:null);
+  return PLACES.map(p=>({p,s:score(p)})).filter(x=>x.s<9)
+    .sort((x,y)=>x.s-y.s||x.p.ty-y.p.ty||(o?dist(o.lat,o.lon,x.p.lat,x.p.lon)-dist(o.lat,o.lon,y.p.lat,y.p.lon):0)).slice(0,8).map(x=>x.p);
+}
+const placeName=p=>LANG==='bg'||!p.en?p.n:p.en;
+const typeName=ty=>t(ty===1?'City':ty===2?'Town':'Village');
+let sugg=[],suggOn=0;
+function showSugg(){
+  const ul=$('sugg');
+  if(!sugg.length){ul.hidden=true;ul.innerHTML='';return}
+  ul.innerHTML=sugg.map((p,i)=>`<li><button type="button" data-i="${i}" class="${i===suggOn?'on':''}"><span>${esc(placeName(p))}${p.en&&p.en!==p.n?` <small>${esc(LANG==='bg'?p.en:p.n)}</small>`:''}</span><small>${typeName(p.ty)}</small></button></li>`).join('');
+  ul.hidden=false;
+}
+function goPlace(p){
+  if(!p||!map)return;
+  map.setView([p.lat,p.lon],p.ty===1?12:p.ty===2?13:14);
+  $('q').value=placeName(p);sugg=[];showSugg();$('q').blur();
+}
+$('q').addEventListener('focus',loadPlaces);
+$('q').addEventListener('input',async()=>{await loadPlaces();sugg=findPlaces($('q').value);suggOn=0;showSugg()});
+$('q').addEventListener('keydown',e=>{
+  if(!sugg.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();suggOn=(suggOn+1)%sugg.length;showSugg()}
+  else if(e.key==='ArrowUp'){e.preventDefault();suggOn=(suggOn-1+sugg.length)%sugg.length;showSugg()}
+  else if(e.key==='Escape'){sugg=[];showSugg()}
+});
+$('sugg').addEventListener('mousedown',e=>e.preventDefault());
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)goPlace(sugg[+b.dataset.i])});
+$('q').addEventListener('blur',()=>setTimeout(()=>{sugg=[];showSugg()},150));
 $('find').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('q').value.trim();if(!q||!map)return;
+  await loadPlaces();
+  const hit=sugg[suggOn]||findPlaces(q)[0];
+  if(hit){goPlace(hit);return}
+  if(PLACES&&PLACES.length){setStatus(t('No places found.'));return}
+  // places.json not available yet: one single lookup on OpenStreetMap's search
   setStatus(`<span class="spin"></span> ${t('Searching…')}`);
-  try{const base='https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language='+LANG+'&q='+encodeURIComponent(q);
-    const r=await fetch(base+'&countrycodes=bg,gr,ro,rs,mk,tr');
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language='+LANG+'&q='+encodeURIComponent(q));
     const j=await r.json();
-    if(!j.length){const r2=await fetch(base);j.push(...await r2.json())}
-    if(j.length){const p=j[0];if(p.boundingbox){const bb=p.boundingbox.map(Number);map.fitBounds([[bb[0],bb[2]],[bb[1],bb[3]]],{maxZoom:14})}else map.setView([+p.lat,+p.lon],13);$('q').blur()}
-    else setStatus(t('Place not found.'));
+    if(j.length){const p=j[0];map.setView([+p.lat,+p.lon],13);$('q').blur()}else setStatus(t('Place not found.'));
   }catch(err){setStatus(t('Search failed — check connection.'))}
 });
 
@@ -949,7 +1006,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)
 $('plugs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   if(b.dataset.f){const f=b.dataset.f;S[f]=!S[f]}
   else{const p=b.dataset.p;if(!p)S.plugs=[];else S.plugs=S.plugs.includes(p)?S.plugs.filter(x=>x!==p):[...S.plugs,p]}
-  save();LIVE.clear();refreshIcons();render()});
+  save();refreshIcons();render()});
 $('favBtn').onclick=()=>{if(!openId)return;const s=ST.get(openId);
   S.favs=S.favs.includes(openId)?S.favs.filter(x=>x!==openId):[...S.favs,openId];save();
   $('favBtn').setAttribute('aria-pressed',S.favs.includes(openId));const m=marks.get(openId);if(m&&s)m.setIcon(icon(s));render()};
@@ -965,7 +1022,7 @@ function fillSettings(){
 }
 $('setBtn').onclick=()=>{fillSettings();$('sdlg').showModal()};
 $('setCarBtn').onclick=()=>{$('sdlg').close();openCars()};
-$('lang').onchange=()=>{LANG=S.lang=$('lang').value;save();applyLang();fillSettings();render();LIVE.clear()};
+$('lang').onchange=()=>{LANG=S.lang=$('lang').value;save();applyLang();fillSettings();render()};
 $('snapBtn').onclick=e=>{const k=$('ocmKey').value.trim();if(k!==S.ocmKey){S.ocmKey=k;save();if(snapJob)snapJob.ocm=null}buildSnapshot(e.currentTarget)};
 $('sdlg').addEventListener('close',()=>{
   const key=$('ocmKey').value.trim(),keyChanged=key!==S.ocmKey;

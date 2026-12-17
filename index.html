@@ -3,134 +3,197 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sealion chargers</title>
-<meta name="description" content="Every charging station that works for a BYD Sealion 5 DM-i, from all networks, on one map.">
+<title>Beyond Charging</title>
+<meta name="description" content="Every EV charger that works for your car, from every network, on one map — and the right app to start charging.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Chargers">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b5d63">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b5d63'/%3E%3Cpath d='M36 8 16 36h14l-4 20 22-30H34z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="Beyond">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0d1416);--panel:light-dark(#f4f6f7,#141d20);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#5b6670,#93a3aa);
---line:light-dark(#dde3e6,#26343a);--ac:light-dark(#0b5d63,#3fc1c9);--acInk:light-dark(#fff,#062a2d);--ok:light-dark(#0b8a5a,#3fd49a);--warn:light-dark(#a15c00,#f0b45a);--bad:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:#f3f5fa;--card:#ffffff;--ink:#0f1626;--mute:#5d6678;--line:#e3e7ef;--soft:#eef2fb;
+--brand:#1b4dff;--brandInk:#ffffff;--accent:#ff7a45;--ok:#0a8a57;--warn:#b25e00;--bad:#c62828;
+--shadow:0 1px 2px rgba(15,22,38,.06),0 8px 24px rgba(15,22,38,.08);--r:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+--bg:#0b1020;--card:#121a2e;--ink:#e9edf7;--mute:#97a2b8;--line:#232d45;--soft:#18223a;
+--brand:#5b80ff;--brandInk:#06102e;--ok:#3fd49a;--warn:#f3b45c;--bad:#ff8a80;--shadow:0 8px 28px rgba(0,0,0,.45)}}
+:root[data-theme=dark]{--bg:#0b1020;--card:#121a2e;--ink:#e9edf7;--mute:#97a2b8;--line:#232d45;--soft:#18223a;--brand:#5b80ff;--brandInk:#06102e;--ok:#3fd49a;--warn:#f3b45c;--bad:#ff8a80;--shadow:0 8px 28px rgba(0,0,0,.45)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
-header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--ac);color:var(--acInk)}
-header h1{font-size:20px;line-height:1.05;margin:0;font-weight:700;flex:none;display:flex;gap:8px;align-items:center}
-header h1 svg{width:22px;height:22px}
-form#find{flex:1 1 220px;display:flex;gap:6px}
-#q{flex:1;height:44px;border-radius:10px;border:0;padding:0 12px;font-size:16px;background:light-dark(#fff,#0d1416);color:var(--ink)}
-.btn{height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;text-decoration:none;font-size:15px}
-header .btn{border:0;background:rgba(255,255,255,.16);color:var(--acInk)}
-.btn.pri{background:var(--ac);color:var(--acInk);border-color:var(--ac)}
-.btn:focus-visible,#q:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
-main{flex:1;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);min-height:0}
-#map{height:100%;min-height:300px;background:var(--panel)}
-#side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
-#status{padding:10px 16px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#status b{color:var(--ink)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
-.chip{flex:none;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
-#list{overflow:auto;flex:1;margin:0;padding:0;list-style:none}
-#list li{padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start}
-#list li:hover,#list li:focus-visible{background:var(--panel);outline:none}
+a{color:var(--brand)}
+h1,h2,h3,.disp{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
+
+/* header */
+header{display:flex;gap:12px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--card);border-bottom:1px solid var(--line);position:relative;z-index:500}
+.brand{display:flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:var(--ink)}
+.brand svg{width:36px;height:36px;flex:none;border-radius:10px}
+.brand b{font:800 20px/1 "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.brand b span{color:var(--brand)}
+form#find{flex:1;display:flex;align-items:center;gap:8px;height:44px;border-radius:22px;background:var(--soft);padding:0 6px 0 14px;border:1px solid transparent}
+form#find:focus-within{border-color:var(--brand);background:var(--card)}
+form#find svg{flex:none;color:var(--mute)}
+#q{flex:1;height:42px;border:0;background:transparent;font-size:16px;outline:none}
+.ib{height:44px;width:44px;border-radius:22px;border:0;background:var(--soft);color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.ib:hover{background:var(--line)}
+.ib.go{width:auto;padding:0 14px;height:34px;background:var(--brand);color:var(--brandInk);font-weight:600;font-size:14px;border-radius:17px}
+:is(.ib,.btn,.chip,#q,select,input,#list li):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* layout */
+main{flex:1;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);min-height:0}
+#map{height:100%;min-height:300px;background:var(--soft);z-index:1}
+#side{display:flex;flex-direction:column;min-height:0;background:var(--card);border-right:1px solid var(--line);z-index:2}
+#status{padding:16px 18px 10px}
+.hl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hl big{font:800 34px/1 "Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.03em;color:var(--brand)}
+.hl span{font:700 18px/1.2 "Plus Jakarta Sans",Inter,sans-serif}
+.meta{font-size:13px;color:var(--mute);margin-top:6px;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.warnline{margin-top:10px;font-size:14px;color:var(--warn);display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--warn) 10%,transparent);padding:8px 10px;border-radius:10px}
+.rt{height:32px;padding:0 12px;border-radius:16px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-size:13px;font-weight:600}
+.loading{display:flex;gap:10px;align-items:center;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 14px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+#list{overflow:auto;flex:1;margin:0;padding:8px 10px 24px;list-style:none}
+#list li{padding:12px;border-radius:14px;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+#list li+li{margin-top:2px}
+#list li:hover{background:var(--soft)}
+.tile{grid-row:1/3;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.tile svg{width:20px;height:20px}
 .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sub{font-size:14px;color:var(--mute);grid-column:2/4}
-.km{font-weight:600;font-variant-numeric:tabular-nums}
-.badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px}
-.b-yes{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.b-maybe{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
-.b-no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
-.empty{padding:28px 16px;color:var(--mute);text-align:center}
-.pin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.pin svg{transform:rotate(45deg);width:14px;height:14px}
-.pin.maybe{opacity:.8;border-style:dashed}.pin.no{opacity:.45}
-.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
-.marker-cluster{background:color-mix(in srgb,var(--ac) 35%,transparent)!important;border-radius:50%}
-.marker-cluster div{background:var(--ac)!important;color:var(--acInk);font-weight:700;font-family:Inter,system-ui,sans-serif;width:30px;height:30px;margin:5px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.km{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.sub{font-size:13.5px;color:var(--mute);grid-column:2/4;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.p-yes{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.p-maybe{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.p-no{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.p-kw{background:var(--soft);color:var(--ink)}
+.empty{padding:40px 20px;color:var(--mute);text-align:center;display:block!important;cursor:default!important}
+.empty svg{display:block;margin:0 auto 12px;opacity:.5}
+
+/* map pins */
+.pin{width:32px;height:32px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.pin svg{transform:rotate(45deg);width:15px;height:15px}
+.pin.maybe{opacity:.85;border-style:dashed}.pin.no{opacity:.45}
+.me{width:20px;height:20px;border-radius:50%;background:var(--brand);border:3px solid #fff;box-shadow:0 0 0 8px color-mix(in srgb,var(--brand) 25%,transparent)}
+.marker-cluster{background:color-mix(in srgb,var(--brand) 28%,transparent)!important;border-radius:50%}
+.marker-cluster div{background:var(--brand)!important;color:var(--brandInk);font:700 13px Inter,system-ui,sans-serif;width:30px;height:30px;margin:5px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
 .marker-cluster span{line-height:1}
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-.dh{padding:18px 18px 10px;display:flex;gap:12px;align-items:flex-start}
-.dh h2{margin:0;font-size:22px;line-height:1.15;flex:1}
-.db{padding:0 18px 18px;overflow:auto}
-.app{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--panel);margin:6px 0 14px}
-.app .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:700;flex:none}
-.app small{display:block;color:var(--mute);font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 12px}
-td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+#map.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+.leaflet-container{font-family:inherit}
+.leaflet-bar a{width:36px!important;height:36px!important;line-height:36px!important}
+
+/* sheets */
+dialog{border:0;border-radius:24px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(8,12,24,.5)}
+.sh{padding:20px 20px 14px;display:flex;gap:14px;align-items:flex-start;position:relative}
+.sh .tile{width:52px;height:52px;border-radius:14px;flex:none}
+.sh h2{margin:0;font-size:21px;line-height:1.2;letter-spacing:-.01em}
+.sh .op{font-size:14px;color:var(--mute);margin-top:3px}
+.x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:18px;border:0;background:var(--soft);cursor:pointer;display:grid;place-items:center}
+.sb{padding:0 20px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto}
+.cta{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;text-decoration:none;font-weight:700;font-size:17px;margin:4px 0 6px;box-shadow:var(--shadow)}
+.cta .ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
+.cta small{display:block;font-weight:500;font-size:13px;opacity:.85}
+.cta .arr{margin-left:auto;font-size:22px}
+.hint{font-size:12.5px;color:var(--mute);margin:0 0 14px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.fact{background:var(--soft);border-radius:14px;padding:10px 12px}
+.fact b{display:block;font:800 18px/1.15 "Plus Jakarta Sans",Inter,sans-serif}
+.fact span{font-size:12px;color:var(--mute)}
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.btn{height:46px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;text-decoration:none;font-size:14.5px}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{padding:9px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:500;color:var(--mute);width:42%}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row .btn{flex:1 1 120px}
-.note{font-size:13px;color:var(--mute);margin:10px 0 0}
-.set label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
-.set select,.set input[type=text]{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px;max-width:55%}
-.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:r .8s linear infinite}
+.note{font-size:12.5px;color:var(--mute);margin:12px 0 0}
+.set h2{font-size:21px;margin:0}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--brand);flex:none}
+.set select,.set input[type=text]{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;max-width:55%}
+.set h3{font-size:15px;margin:20px 0 2px;color:var(--mute)}
+details{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+summary{cursor:pointer;padding:10px 0;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.row .btn{flex:1 1 140px}
+.spin{width:16px;height:16px;border:2.5px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:r .8s linear infinite;flex:none}
 @keyframes r{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
 @media (max-width:820px){
  body{display:block;height:auto}
- main{display:block}
- #map{height:58dvh}
- #side{border-right:0}
+ main{display:flex;flex-direction:column}
+ #map{height:52dvh;min-height:320px;flex:none}
+ #side{order:2}
+ #side{border-right:0;border-radius:22px 22px 0 0;margin-top:-20px;position:relative;box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+ #side::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 0}
  #list{overflow:visible}
- header h1 span{display:none}
+ .brand b{display:none}
+ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:24px 24px 0 0;max-height:88dvh}
 }
-.leaflet-container{font-family:inherit}
-#map.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
-.rt{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+@media (max-width:380px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
-  <h1><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Sealion chargers</span></h1>
+  <a class="brand" href="./" aria-label="Beyond Charging home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1B4DFF"/><g transform="translate(-1 2)"><path fill="#fff" d="M17 10h17c8.3 0 13 4.2 13 10.6 0 4-2 7-5.4 8.4 4.6 1.3 7.4 4.8 7.4 9.6 0 7.2-5.4 11.4-14.5 11.4H17z"/><path fill="#FF7A45" d="M38 13 25 32h8l-4 16 13-20h-8z"/></g></svg>
+    <b>Beyond <span>Charging</span></b>
+  </a>
   <form id="find" role="search">
-    <input id="q" type="search" placeholder="Town, address or place" aria-label="Search a place" autocomplete="off">
-    <button class="btn" type="submit" aria-label="Search">Go</button>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search a town or address" aria-label="Search a place" autocomplete="off">
+    <button class="ib go" type="submit">Go</button>
   </form>
-  <button class="btn" id="locBtn" type="button" aria-label="Near me" title="Near me"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
-  <button class="btn" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="18" r="2" fill="currentColor"/></svg></button>
+  <button class="ib" id="locBtn" type="button" aria-label="Near me" title="Near me"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button>
+  <button class="ib" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
 <main>
   <section id="side">
-    <div id="status">Starting…</div>
+    <div id="status"><div class="loading"><span class="spin"></span> Starting…</div></div>
     <div class="chips" id="chips" aria-label="Filter by network"></div>
     <ul id="list"></ul>
   </section>
   <div id="map" role="application" aria-label="Charging station map"></div>
 </main>
 
-<dialog id="dlg"><div class="dh"><h2 id="dT"></h2><button class="btn" id="dX" type="button" aria-label="Close">✕</button></div><div class="db" id="dB"></div></dialog>
+<dialog id="dlg"><div class="sh" id="dT"></div><button class="x" id="dX" type="button" aria-label="Close">✕</button><div class="sb" id="dB"></div></dialog>
 
-<dialog id="sdlg"><div class="dh"><h2>Settings</h2><button class="btn" id="sX" type="button" aria-label="Close">✕</button></div>
-<div class="db set">
-  <label>Car AC charging power<select id="carKw"><option value="3.3">3.3 kW (EU spec)</option><option value="6.6">6.6 kW</option><option value="11">11 kW</option></select></label>
+<dialog id="sdlg"><div class="sh"><h2>Settings</h2></div><button class="x" id="sX" type="button" aria-label="Close">✕</button>
+<div class="sb set">
+  <h3>Your car</h3>
+  <label>AC charging power<select id="carKw"><option value="3.3">3.3 kW (Sealion 5 DM-i EU)</option><option value="6.6">6.6 kW</option><option value="7.4">7.4 kW</option><option value="11">11 kW</option><option value="22">22 kW</option></select></label>
   <label>Battery size (kWh)<input type="text" id="bat" inputmode="decimal" value="18.3"></label>
   <label>My car has a CCS2 DC port<input type="checkbox" id="hasCcs"></label>
-  <label>Show stations with unknown sockets<input type="checkbox" id="showMaybe" checked></label>
-  <label>Show incompatible (DC-only) stations<input type="checkbox" id="showNo"></label>
+  <h3>Map</h3>
+  <label>Show stations with unknown plugs<input type="checkbox" id="showMaybe" checked></label>
+  <label>Show stations my car can't use<input type="checkbox" id="showNo"></label>
   <label>Hide private / customers-only<input type="checkbox" id="hidePriv" checked></label>
-  <label>Open Charge Map API key (optional)<input type="text" id="ocmKey" placeholder="paste key" autocomplete="off"></label>
-  <p class="note">An Open Charge Map key (free at openchargemap.org → My Profile → API keys) adds a second database, merged with OpenStreetMap and de-duplicated.</p>
-  <label>Also check OpenStreetMap live (slow)<input type="checkbox" id="liveOsm"></label>
-  <h3 style="font-size:16px;margin:18px 0 4px">Station data file</h3>
-  <p class="note" id="snapInfo" style="margin:0 0 8px"></p>
-  <button class="btn" id="snapBtn" type="button" style="width:100%">Download all stations (Bulgaria + neighbours)</button>
-  <p class="note">Only needed if your site doesn't refresh stations.json automatically (the GitHub setup does it every night). Manual: tap this on a computer, then upload stations.json next to index.html.</p>
-  <div class="row" style="margin-top:14px"><button class="btn" id="clr" type="button">Clear cached stations</button><button class="btn pri" id="sOk" type="button">Done</button></div>
+  <h3>Data</h3>
+  <label>Open Charge Map API key<input type="text" id="ocmKey" placeholder="paste key" autocomplete="off"></label>
+  <p class="note" id="snapInfo" style="margin-top:8px"></p>
+  <details>
+    <summary>Advanced</summary>
+    <label>Also check OpenStreetMap live (slow)<input type="checkbox" id="liveOsm"></label>
+    <p class="note">Station data refreshes automatically every night. Manual download is only needed on sites without the nightly update.</p>
+    <button class="btn" id="snapBtn" type="button" style="width:100%;margin:10px 0">Download stations.json manually</button>
+    <button class="btn" id="clr" type="button" style="width:100%;margin:0 0 12px">Clear saved stations</button>
+  </details>
+  <div class="row"><button class="btn pri" id="sOk" type="button">Done</button></div>
 </div></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -138,21 +201,27 @@ th{font-weight:500;color:var(--mute);width:42%}
 <script>
 {
 /* ---------- networks → which app to open ---------- */
+// ios = App Store id (verified Dec 2026). On iPhone the App Store page shows "Open" when the app is installed.
 const APPS=[
- {k:'eldrive',re:/eldrive/i,app:'Eldrive',c:'#2c7f95',t:'#fff'},
- {k:'evpoint',re:/ev\s?point/i,app:'EVPoint',c:'#111',t:'#36a9e1'},
- {k:'fines',re:/fines/i,app:'Fines Charging',c:'#f6d20a',t:'#111'},
- {k:'evn',re:/\bevn\b|evn2go/i,app:'EVN2GO',c:'#3a9a3a',t:'#fff'},
- {k:'electrip',re:/electrip/i,app:'Electrip',c:'#2f3fd1',t:'#fff'},
- {k:'tesla',re:/tesla/i,app:'Tesla',c:'#c00',t:'#fff'},
- {k:'ionity',re:/ionity/i,app:'IONITY',c:'#5a2d82',t:'#fff'},
- {k:'shell',re:/shell/i,app:'Shell Recharge',c:'#ffd500',t:'#d00'},
- {k:'omv',re:/\bomv\b/i,app:'OMV eMotion',c:'#0a3d7a',t:'#fff'},
- {k:'lidl',re:/lidl/i,app:'Lidl Plus',c:'#0050aa',t:'#ffe500'},
+ {k:'eldrive',re:/eldrive/i,app:'Eldrive',c:'#2c7f95',t:'#fff',ios:'1382692672'},
+ {k:'evpoint',re:/ev\s?point/i,app:'EVPoint',c:'#111111',t:'#36a9e1',ios:'1465144295'},
+ {k:'fines',re:/fines/i,app:'Fines Charging',c:'#f6d20a',t:'#111',ios:'1536917185'},
+ {k:'evn',re:/\bevn\b|evn2go/i,app:'EVN2GO',c:'#3a9a3a',t:'#fff',ios:'1497879006'},
+ {k:'electrip',re:/electrip/i,app:'Electrip',c:'#2f3fd1',t:'#fff',ios:'6443597061'},
+ {k:'vsichkotok',re:/vsichko\s?tok|всичко\s?ток/i,app:'VsichkoTok',c:'#e5007d',t:'#fff',ios:'1523499219'},
+ {k:'gpstation',re:/gp\s?station/i,app:'GPStation',c:'#00a19a',t:'#fff',ios:'1639099262'},
+ {k:'tesla',re:/tesla/i,app:'Tesla',c:'#cc0000',t:'#fff',ios:'582007913'},
+ {k:'ionity',re:/ionity/i,app:'IONITY',c:'#5a2d82',t:'#fff',ios:'1551448692'},
+ {k:'shell',re:/shell/i,app:'Shell App',c:'#ffd500',t:'#d00'},
+ {k:'omv',re:/\bomv\b/i,app:'OMV',c:'#0a3d7a',t:'#fff'},
+ {k:'lidl',re:/lidl/i,app:'Lidl',c:'#0050aa',t:'#ffe500'},
  {k:'kaufland',re:/kaufland/i,app:'Kaufland',c:'#e10915',t:'#fff'},
  {k:'byd',re:/\bbyd\b/i,app:'BYD',c:'#f2f2f2',t:'#d00'},
 ];
-const OTHER={k:'other',app:'PlugShare',c:'#1757b8',t:'#fff',other:true};
+const OTHER={k:'other',app:'PlugShare',c:'#7a8599',t:'#fff',ios:'421788217',other:true};
+const PLUGSHARE={app:'PlugShare',ios:'421788217',c:'#1757b8',t:'#fff'};
+const IS_ANDROID=/android/i.test(navigator.userAgent);
+const storeLink=a=>a.ios?(IS_ANDROID?'https://play.google.com/store/search?c=apps&q='+encodeURIComponent(a.app):'https://apps.apple.com/app/id'+a.ios):null;
 const appFor=s=>{if(s._a)return s._a;const txt=[s.op,s.net,s.brand,s.name].filter(Boolean).join(' ');return s._a=APPS.find(a=>a.re.test(txt))||OTHER};
 
 /* ---------- storage (best effort) ---------- */
@@ -193,7 +262,7 @@ function fromOcm(p){
     name:a.Title||'',op:p.OperatorInfo?.Title||'',net:'',brand:'',t2:0,t2c:0,ccs:0,cha:0,sch:0,acKW:null,dcKW:null,anyKW:null,cap:p.NumberOfPoints||0,
     hours:a.AccessComments||'',fee:p.UsageCost||'',access:(p.UsageType?.Title||'').match(/private/i)?'private':'',addr:[a.AddressLine1,a.Town].filter(Boolean).join(', '),
     down:p.StatusType&&p.StatusType.IsOperational===false,ts:Date.now()};
-  if(/unknown|not set/i.test(s.op))s.op='';
+  if(/unknown|not set|business owner|\(private individual\)/i.test(s.op))s.op='';
   for(const c of p.Connections||[]){
     const id=c.ConnectionTypeID,q=c.Quantity||1,kw=c.PowerKW||null;
     if(id===25){s.t2+=q;s.acKW=Math.max(s.acKW||0,kw||0)||null}
@@ -390,10 +459,10 @@ let map=null,cluster=null,meMarker=null,me=LS.get('me',null);
 const marks=new Map();
 function icon(s){
   const a=appFor(s),c=compat(s);
-  return L.divIcon({className:'',iconSize:[30,30],iconAnchor:[4,30],html:`<div class="pin ${c}" style="background:${a.c};color:${a.t}">${BOLT}</div>`});
+  return L.divIcon({className:'',iconSize:[32,32],iconAnchor:[5,34],html:`<div class="pin ${c}" style="background:${a.c};color:${a.t}">${BOLT}</div>`});
 }
 function initMap(){
-  if(!window.L){setStatus('<span style="color:var(--bad)">The map could not load.</span> This page must be opened from its web link (e.g. your .netlify.app address) with internet on. Preview windows and opening the file directly block maps.');return}
+  if(!window.L){setStatus('<span style="color:var(--bad)">The map could not load.</span> Open Beyond Charging from its web address with internet on — preview windows and local files block maps.');return}
   const dark=matchMedia('(prefers-color-scheme: dark)').matches;
   map=L.map('map',{zoomControl:true}).setView(me?[me.lat,me.lon]:[42.6977,23.3219],me?13:12);
   const attr='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -427,7 +496,7 @@ const pass=s=>{
 };
 const visible=()=>{if(!map)return [];const b=map.getBounds();return [...ST.values()].filter(s=>pass(s)&&b.contains([s.lat,s.lon]))};
 let lastMsg='';
-function setStatus(h){$('status').innerHTML=h}
+function setStatus(h){$('status').innerHTML=h.startsWith('<div')?h:`<div class="loading">${h}</div>`}
 function render(msg){
   if(msg!==undefined)lastMsg=msg;
   if(cluster){
@@ -449,28 +518,32 @@ function renderChips(){
 }
 function origin(){if(me&&map&&map.getBounds().pad(.5).contains([me.lat,me.lon]))return me;if(map){const c=map.getCenter();return {lat:c.lat,lon:c.lng,center:true}}return me}
 function label(s){return s.name||s.op||s.brand||s.net||'Charging station'}
-function badge(c){return c==='yes'?'<span class="badge b-yes">Works</span>':c==='maybe'?'<span class="badge b-maybe">Sockets unknown</span>':'<span class="badge b-no">DC only</span>'}
+function badge(c,txt){const cls=c==='yes'?'p-yes':c==='maybe'?'p-maybe':'p-no';return `<span class="pill ${cls}">${esc(txt||(c==='yes'?'Works':c==='maybe'?'Plugs unknown':'Not for your car'))}</span>`}
+const fmtKm=d=>d==null?'':d<1?Math.round(d*1000)+' m':(d<10?d.toFixed(1):Math.round(d))+' km';
+const netName=s=>{const a=appFor(s);return a.other?(s.op||s.net||s.brand||'Unknown network'):a.app};
 function renderList(){
   const v=visible(),o=origin();
   if(o)v.forEach(s=>s._d=dist(o.lat,o.lon,s.lat,s.lon));
   v.sort((a,b)=>(compat(a)==='yes'?0:1)-(compat(b)==='yes'?0:1)||(a._d||0)-(b._d||0));
   const ok=v.filter(s=>compat(s)==='yes').length;
-  if(!busy)setStatus(`<b>${ok}</b> work for your car · ${v.length} shown in this area`+(o?.center?' · distances from map centre':'')+(SNAP&&SNAP.date?` · data ${esc(SNAP.date)}`:'')+(lastMsg?` · <span style="color:var(--warn)">${esc(lastMsg)}</span> <button class="rt" id="retry" type="button">Retry</button>`:''));
-  $('list').innerHTML=v.length?v.slice(0,80).map(s=>{const a=appFor(s);return `<li tabindex="0" data-id="${esc(s.id)}">
-    <span class="dot" style="background:${a.c};margin-top:7px;width:12px;height:12px"></span>
-    <span class="nm">${esc(label(s))}</span><span class="km">${s._d!=null?(s._d<10?s._d.toFixed(1):Math.round(s._d))+' km':''}</span>
-    <span class="sub">${badge(compat(s))} ${esc(a.other?(s.op||'Unknown network'):a.app)}${s.acKW?' · AC '+esc(+s.acKW.toFixed(1))+' kW':''}${s.down?' · <span style="color:var(--bad)">reported not working</span>':''}</span></li>`}).join(''):
-    `<li class="empty" style="display:block;cursor:default">${map&&map.getZoom()<8?'Zoom in on the map to load stations.':'No matching stations in this area. Try zooming out or changing filters.'}</li>`;
+  if(!busy)setStatus(`<div class="hl"><big>${ok}</big><span>charger${ok===1?'':'s'} for your car here</span></div>
+    <div class="meta"><span>${v.length} on the map</span>${o?.center?'<span>Distances from map centre</span>':'<span>Distances from you</span>'}${SNAP&&SNAP.date?`<span>Data ${esc(SNAP.date)}</span>`:''}</div>`+
+    (lastMsg?`<div class="warnline"><span>${esc(lastMsg)}</span><button class="rt" id="retry" type="button">Retry</button></div>`:''));
+  $('list').innerHTML=v.length?v.slice(0,80).map(s=>{const a=appFor(s),c=compat(s);return `<li tabindex="0" data-id="${esc(s.id)}">
+    <span class="tile" style="background:${a.c};color:${a.t}">${BOLT}</span>
+    <span class="nm">${esc(label(s))}</span><span class="km">${fmtKm(s._d)}</span>
+    <span class="sub">${c==='yes'?'':badge(c)}<span>${esc(netName(s))}</span>${s.acKW?`<span class="pill p-kw">${esc(+s.acKW.toFixed(1))} kW</span>`:''}${s.down?badge('no','Reported broken'):''}</span></li>`}).join(''):
+    `<li class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${map&&map.getZoom()<8?'Zoom in to see chargers.':'No matching chargers here.<br>Zoom out or change the network filter.'}</li>`;
 }
 
 /* ---------- detail ---------- */
 function sockets(s){
   const r=[];
-  if(s.t2)r.push([`Type 2 socket ×${s.t2}`,'bring your cable','yes']);
-  if(s.t2c)r.push([`Type 2 tethered ×${s.t2c}`,'cable attached','yes']);
-  if(s.ccs)r.push([`CCS2 DC ×${s.ccs}`,S.hasCcs?'DC':'not for your car',S.hasCcs?'yes':'no']);
-  if(s.cha)r.push([`CHAdeMO ×${s.cha}`,'not for your car','no']);
-  if(s.sch)r.push([`Schuko ×${s.sch}`,'with portable charger','maybe']);
+  if(s.t2)r.push([`Type 2 socket ×${s.t2}`,'Bring your cable','yes']);
+  if(s.t2c)r.push([`Type 2 with cable ×${s.t2c}`,'Cable attached','yes']);
+  if(s.ccs)r.push([`CCS2 DC ×${s.ccs}`,S.hasCcs?'Fast DC':'Not for your car',S.hasCcs?'yes':'no']);
+  if(s.cha)r.push([`CHAdeMO ×${s.cha}`,'Not for your car','no']);
+  if(s.sch)r.push([`Schuko ×${s.sch}`,'Portable charger','maybe']);
   return r;
 }
 function open(id){
@@ -479,29 +552,38 @@ function open(id){
   const carKw=Math.min(+S.carKw,s.acKW||+S.carKw);
   const hrs=(+S.bat||18.3)*0.9/carKw; // 10→100 %, rough
   const ll=s.lat+','+s.lon;
-  $('dT').textContent=label(s);
+  const payApp=a.other?PLUGSHARE:a, link=storeLink(payApp);
+  const plugs=(s.t2||0)+(s.t2c||0);
+  $('dT').innerHTML=`<span class="tile" style="background:${a.c};color:${a.t}">${BOLT}</span>
+    <div><h2>${esc(label(s))}</h2><div class="op">${esc(netName(s))}${s.addr?' · '+esc(s.addr):''}</div></div>`;
   $('dB').innerHTML=`
-   <div>${badge(c)} ${o?`<span style="color:var(--mute);font-size:14px">· ${dist(o.lat,o.lon,s.lat,s.lon).toFixed(1)} km</span>`:''}</div>
-   <div class="app"><div class="ic" style="background:${a.c};color:${a.t}">${BOLT.replace('<svg','<svg width="20" height="20"')}</div>
-     <div><b>${a.other?'Check PlugShare':'Start with '+esc(a.app)}</b><small>${esc(s.op||s.net||s.brand||'Operator not listed')}${a.other?' — PlugShare usually lists how to pay':''}</small></div></div>
+   ${link?`<a class="cta" href="${link}" style="background:${payApp.c};color:${payApp.t}">
+      <span class="ic">${BOLT.replace('<svg','<svg width="22" height="22"')}</span>
+      <span>${a.other?'Find how to pay in PlugShare':'Charge &amp; pay in '+esc(a.app)}<small>${a.other?'Operator unknown — PlugShare shows the app for this station':'Start the session and pay in the '+esc(a.app)+' app'}</small></span><span class="arr">›</span></a>
+     <p class="hint">${IS_ANDROID?'Opens Google Play — tap Open if you have the app.':'Opens the App Store page — tap <b>Open</b> if the app is installed.'}</p>`
+    :`<div class="cta" style="background:${a.c};color:${a.t}"><span class="ic">${BOLT.replace('<svg','<svg width="22" height="22"')}</span><span>Pay with ${esc(a.app)}<small>Card, RFID or the operator's app at the station</small></span></div><p class="hint"></p>`}
+   <div class="facts">
+     <div class="fact"><b>${c==='no'?'—':esc(carKw.toFixed(1))+' kW'}</b><span>${c==='no'?'Not usable':'Your car here'}</span></div>
+     <div class="fact"><b>${c==='no'?'—':'~'+(hrs<1?Math.round(hrs*60)+' min':hrs.toFixed(1)+' h')}</b><span>10 → 100%</span></div>
+     <div class="fact"><b>${o?esc(fmtKm(dist(o.lat,o.lon,s.lat,s.lon))):'—'}</b><span>${o?.center?'From map centre':'Away'}</span></div>
+   </div>
+   <div class="nav">
+     <a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${ll}">Google</a>
+     <a class="btn" href="https://waze.com/ul?ll=${ll}&navigate=yes">Waze</a>
+     <a class="btn" href="https://maps.apple.com/?daddr=${ll}&dirflg=d">Apple</a>
+   </div>
    <table><tbody>
-    ${sockets(s).map(r=>`<tr><th>${esc(r[0])}</th><td>${badge(r[2]).replace(/>[^<]+</,'>'+esc(r[1])+'<')}</td></tr>`).join('')||'<tr><th>Sockets</th><td>Not listed — likely Type 2, check on arrival</td></tr>'}
+    <tr><th>For your car</th><td>${badge(c,c==='yes'?(plugs?plugs+' Type 2 plug'+(plugs>1?'s':''):'Works'):null)}</td></tr>
+    ${sockets(s).map(r=>`<tr><th>${esc(r[0])}</th><td>${badge(r[2],r[1])}</td></tr>`).join('')||'<tr><th>Plugs</th><td>Not listed — usually Type 2, check on arrival</td></tr>'}
     ${s.acKW?`<tr><th>Station AC power</th><td>${esc(+s.acKW.toFixed(1))} kW</td></tr>`:''}
     ${s.dcKW?`<tr><th>Station DC power</th><td>${esc(+s.dcKW.toFixed(0))} kW</td></tr>`:''}
-    ${c!=='no'?`<tr><th>Your car here</th><td>${esc(carKw.toFixed(1))} kW · about ${hrs<1?Math.round(hrs*60)+' min':hrs.toFixed(1)+' h'} for 10→100%</td></tr>`:''}
     ${s.cap?`<tr><th>Charging points</th><td>${esc(s.cap)}</td></tr>`:''}
     ${s.hours?`<tr><th>Hours</th><td>${esc(s.hours==='24/7'?'Open 24/7':s.hours)}</td></tr>`:''}
     ${s.fee?`<tr><th>Cost</th><td>${esc(s.fee==='yes'?'Paid':s.fee==='no'?'Free':s.fee)}</td></tr>`:''}
     ${s.access&&s.access!=='yes'?`<tr><th>Access</th><td>${esc(s.access)}</td></tr>`:''}
-    ${s.addr?`<tr><th>Address</th><td>${esc(s.addr)}</td></tr>`:''}
-    ${s.down?`<tr><th>Status</th><td style="color:var(--bad)">Reported not operational</td></tr>`:''}
+    ${s.down?`<tr><th>Status</th><td style="color:var(--bad)">Reported not working</td></tr>`:''}
    </tbody></table>
-   <div class="row">
-     <a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${ll}">Google Maps</a>
-     <a class="btn" href="https://waze.com/ul?ll=${ll}&navigate=yes">Waze</a>
-     <a class="btn" href="https://maps.apple.com/?daddr=${ll}&dirflg=d">Apple Maps</a>
-   </div>
-   <p class="note">Source: <a href="${esc(s.url)}">${esc(s.src)}</a>${s.alsoOcm?` + <a href="${esc(s.alsoOcm)}">Open Charge Map</a>`:''}. Live free/busy status isn't public — check the network's app before driving far.</p>`;
+   <p class="note">Source: <a href="${esc(s.url)}">${esc(s.src)}</a>${s.alsoOcm?` + <a href="${esc(s.alsoOcm)}">Open Charge Map</a>`:''}. Live free/busy status is only in the network's own app.</p>`;
   $('dlg').showModal();
 }
 

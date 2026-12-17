@@ -63,6 +63,17 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);min
 .rt{height:32px;padding:0 12px;border-radius:16px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-size:13px;font-weight:600}
 .loading{display:flex;gap:10px;align-items:center;font-weight:600}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 14px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.plugbar{display:flex;align-items:center;gap:4px;background:var(--card);border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));position:relative;z-index:400}
+.plugbar .lbl{flex:none;font-size:13px;font-weight:700;color:var(--mute)}
+.chips.plugs{border-bottom:0;padding:8px 16px 8px 10px;flex:1}
+.chips.plugs svg{width:14px;height:14px}
+.chips.plugs .chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brandInk)}
+.chip small{font-size:11.5px;opacity:.75;font-weight:500}
+.p-dc{background:color-mix(in srgb,var(--accent) 16%,transparent);color:#c2410c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .p-dc{color:#ffb08a}}
+:root[data-theme=dark] .p-dc{color:#ffb08a}
+.pin .fast{position:absolute;right:-5px;top:-5px;width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid #fff;transform:rotate(45deg)}
+.pin{position:relative}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -111,6 +122,17 @@ dialog::backdrop{background:rgba(8,12,24,.5)}
 .cta small{display:block;font-weight:500;font-size:13px;opacity:.85}
 .cta .arr{margin-left:auto;font-size:22px}
 .hint{font-size:12.5px;color:var(--mute);margin:0 0 14px}
+.live{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.live .lh{display:flex;align-items:center;gap:10px;font:800 17px/1.2 "Plus Jakarta Sans",Inter,sans-serif}
+.live .ld{width:12px;height:12px;border-radius:50%;flex:none}
+.live .ls{font-size:12.5px;color:var(--mute);margin-top:4px}
+.live .lr{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-top:1px solid var(--line);margin-top:8px}
+.live .lr+.lr{margin-top:0}
+.live .lr b{font-weight:600}
+.live.free{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 7%,transparent)}
+.live.busy{border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:color-mix(in srgb,var(--bad) 6%,transparent)}
+.live.mine{outline:0}
+.live a{font-weight:600}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
 .fact{background:var(--soft);border-radius:14px;padding:10px 12px}
 .fact b{display:block;font:800 18px/1.15 "Plus Jakarta Sans",Inter,sans-serif}
@@ -162,6 +184,7 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
   <button class="ib" id="locBtn" type="button" aria-label="Near me" title="Near me"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button>
   <button class="ib" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
+<nav class="plugbar" aria-label="Your car's plug"><span class="lbl">Your plug</span><div class="chips plugs" id="plugs"></div></nav>
 <main>
   <section id="side">
     <div id="status"><div class="loading"><span class="spin"></span> Starting…</div></div>
@@ -175,16 +198,17 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
 
 <dialog id="sdlg"><div class="sh"><h2>Settings</h2></div><button class="x" id="sX" type="button" aria-label="Close">✕</button>
 <div class="sb set">
-  <h3>Your car</h3>
-  <label>AC charging power<select id="carKw"><option value="3.3">3.3 kW (Sealion 5 DM-i EU)</option><option value="6.6">6.6 kW</option><option value="7.4">7.4 kW</option><option value="11">11 kW</option><option value="22">22 kW</option></select></label>
-  <label>Battery size (kWh)<input type="text" id="bat" inputmode="decimal" value="18.3"></label>
-  <label>My car has a CCS2 DC port<input type="checkbox" id="hasCcs"></label>
+  <h3>Your car (optional — for charging-time estimates)</h3>
+  <label>Battery size (kWh)<input type="text" id="bat" inputmode="decimal" placeholder="e.g. 60"></label>
+  <label>Max AC charging<select id="carKw"><option value="0">Not set</option><option value="3.3">3.3 kW</option><option value="6.6">6.6 kW</option><option value="7.4">7.4 kW</option><option value="11">11 kW</option><option value="22">22 kW</option></select></label>
+  <label>Max DC fast charging (kW)<input type="text" id="carDc" inputmode="decimal" placeholder="e.g. 120 — blank if none"></label>
   <h3>Map</h3>
   <label>Show stations with unknown plugs<input type="checkbox" id="showMaybe" checked></label>
-  <label>Show stations my car can't use<input type="checkbox" id="showNo"></label>
+  <label>Also show stations without my plug (faded)<input type="checkbox" id="showNo"></label>
   <label>Hide private / customers-only<input type="checkbox" id="hidePriv" checked></label>
   <h3>Data</h3>
   <label>Open Charge Map API key<input type="text" id="ocmKey" placeholder="paste key" autocomplete="off"></label>
+  <label>TomTom API key (live free / busy)<input type="text" id="ttKey" placeholder="paste key" autocomplete="off"></label>
   <p class="note" id="snapInfo" style="margin-top:8px"></p>
   <details>
     <summary>Advanced</summary>
@@ -226,7 +250,14 @@ const appFor=s=>{if(s._a)return s._a;const txt=[s.op,s.net,s.brand,s.name].filte
 
 /* ---------- storage (best effort) ---------- */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({carKw:3.3,bat:18.3,hasCcs:false,showMaybe:true,showNo:false,hidePriv:true,ocmKey:'',nets:[]},LS.get('cfg',{}));
+const OLD=LS.get('cfg',null);
+const S=Object.assign({plugs:[],fast:false,carKw:0,bat:0,carDc:0,showMaybe:true,showNo:false,hidePriv:true,ocmKey:'',nets:[]},OLD||{});
+// earlier versions were Type 2 only: keep that choice (and the car numbers) for existing users
+if(OLD&&!Array.isArray(OLD.plugs)){S.plugs=OLD.hasCcs?['t2','ccs']:['t2'];S.carKw=+OLD.carKw||3.3;S.bat=+OLD.bat||18.3;delete S.hasCcs}
+const PLUG_TYPES=[{k:'t2',name:'Type 2',sub:'AC'},{k:'ccs',name:'CCS2',sub:'DC'},{k:'cha',name:'CHAdeMO',sub:'DC'},{k:'sch',name:'Schuko',sub:'socket'}];
+const hasPlug=(s,k)=>k==='t2'?!!(s.t2||s.t2c):!!s[k];
+const isDC=s=>!!(s.ccs||s.cha)||(s.dcKW||0)>=40;
+const plugList=s=>PLUG_TYPES.filter(p=>hasPlug(s,p.k)).map(p=>p.name);
 const save=()=>LS.set('cfg',S);
 
 /* ---------- helpers ---------- */
@@ -307,11 +338,11 @@ function add(s){
 }
 // one-time clean-up of duplicates saved by earlier versions
 {const oc=[...ST.values()].filter(o=>o.src==='Open Charge Map');oc.forEach(o=>ST.delete(o.id));oc.forEach(add)}
+// 'yes' = has one of the chosen plugs (or any plug when none chosen), 'maybe' = plugs not listed, 'no' = none of the chosen plugs
 const compat=s=>{
-  if(s.t2||s.t2c)return 'yes';
-  if(S.hasCcs&&s.ccs)return 'yes';
   if(!s.known)return 'maybe';
-  return 'no';
+  if(!S.plugs.length)return 'yes';
+  return S.plugs.some(k=>hasPlug(s,k))?'yes':'no';
 };
 
 /* ---------- fetching ---------- */
@@ -459,7 +490,7 @@ let map=null,cluster=null,meMarker=null,me=LS.get('me',null);
 const marks=new Map();
 function icon(s){
   const a=appFor(s),c=compat(s);
-  return L.divIcon({className:'',iconSize:[32,32],iconAnchor:[5,34],html:`<div class="pin ${c}" style="background:${a.c};color:${a.t}">${BOLT}</div>`});
+  return L.divIcon({className:'',iconSize:[32,32],iconAnchor:[5,34],html:`<div class="pin ${c}" style="background:${a.c};color:${a.t}">${BOLT}${isDC(s)?'<i class="fast"></i>':''}</div>`});
 }
 function initMap(){
   if(!window.L){setStatus('<span style="color:var(--bad)">The map could not load.</span> Open Beyond Charging from its web address with internet on — preview windows and local files block maps.');return}
@@ -490,6 +521,7 @@ const pass=s=>{
   const c=compat(s);
   if(c==='maybe'&&!S.showMaybe)return false;
   if(c==='no'&&!S.showNo)return false;
+  if(S.fast&&!isDC(s))return false;
   if(S.hidePriv&&/^(private|customers|no|permit)$/.test(s.access))return false;
   if(S.nets.length&&!S.nets.includes(appFor(s).k))return false;
   return true;
@@ -511,6 +543,9 @@ function render(msg){
 }
 function refreshIcons(){for(const [id,m] of marks){const s=ST.get(id);if(s)m.setIcon(icon(s))}}
 function renderChips(){
+  $('plugs').innerHTML=`<button class="chip" data-p="" aria-pressed="${!S.plugs.length&&!S.fast}">All</button>`+
+    PLUG_TYPES.map(p=>`<button class="chip" data-p="${p.k}" aria-pressed="${S.plugs.includes(p.k)}">${p.name} <small>${p.sub}</small></button>`).join('')+
+    `<button class="chip" data-p="fast" aria-pressed="${!!S.fast}">${BOLT} Fast DC only</button>`;
   const counts={};for(const s of ST.values()){const k=appFor(s).k;counts[k]=(counts[k]||0)+1}
   const list=[...APPS,OTHER].filter(a=>counts[a.k]||S.nets.includes(a.k));
   $('chips').innerHTML=`<button class="chip" data-n="" aria-pressed="${!S.nets.length}">All networks</button>`+
@@ -518,7 +553,9 @@ function renderChips(){
 }
 function origin(){if(me&&map&&map.getBounds().pad(.5).contains([me.lat,me.lon]))return me;if(map){const c=map.getCenter();return {lat:c.lat,lon:c.lng,center:true}}return me}
 function label(s){return s.name||s.op||s.brand||s.net||'Charging station'}
-function badge(c,txt){const cls=c==='yes'?'p-yes':c==='maybe'?'p-maybe':'p-no';return `<span class="pill ${cls}">${esc(txt||(c==='yes'?'Works':c==='maybe'?'Plugs unknown':'Not for your car'))}</span>`}
+function badge(c,txt){const cls=c==='yes'?'p-yes':c==='maybe'?'p-maybe':'p-no';return `<span class="pill ${cls}">${esc(txt||(c==='yes'?'Fits your plug':c==='maybe'?'Plugs unknown':'No '+plugNames()))}</span>`}
+const plugNames=()=>S.plugs.map(k=>PLUG_TYPES.find(p=>p.k===k).name).join(' / ');
+const powerPill=s=>s.dcKW?`<span class="pill p-dc">DC ${esc(Math.round(s.dcKW))} kW</span>`:isDC(s)?'<span class="pill p-dc">DC fast</span>':s.acKW?`<span class="pill p-kw">AC ${esc(+s.acKW.toFixed(1))} kW</span>`:'';
 const fmtKm=d=>d==null?'':d<1?Math.round(d*1000)+' m':(d<10?d.toFixed(1):Math.round(d))+' km';
 const netName=s=>{const a=appFor(s);return a.other?(s.op||s.net||s.brand||'Unknown network'):a.app};
 function renderList(){
@@ -526,34 +563,45 @@ function renderList(){
   if(o)v.forEach(s=>s._d=dist(o.lat,o.lon,s.lat,s.lon));
   v.sort((a,b)=>(compat(a)==='yes'?0:1)-(compat(b)==='yes'?0:1)||(a._d||0)-(b._d||0));
   const ok=v.filter(s=>compat(s)==='yes').length;
-  if(!busy)setStatus(`<div class="hl"><big>${ok}</big><span>charger${ok===1?'':'s'} for your car here</span></div>
+  const what=(S.fast?'fast DC charger':'charger')+(ok===1?'':'s')+(S.plugs.length?' with '+plugNames():'')+' here';
+  if(!busy)setStatus(`<div class="hl"><big>${ok}</big><span>${esc(what)}</span></div>
     <div class="meta"><span>${v.length} on the map</span>${o?.center?'<span>Distances from map centre</span>':'<span>Distances from you</span>'}${SNAP&&SNAP.date?`<span>Data ${esc(SNAP.date)}</span>`:''}</div>`+
     (lastMsg?`<div class="warnline"><span>${esc(lastMsg)}</span><button class="rt" id="retry" type="button">Retry</button></div>`:''));
   $('list').innerHTML=v.length?v.slice(0,80).map(s=>{const a=appFor(s),c=compat(s);return `<li tabindex="0" data-id="${esc(s.id)}">
     <span class="tile" style="background:${a.c};color:${a.t}">${BOLT}</span>
     <span class="nm">${esc(label(s))}</span><span class="km">${fmtKm(s._d)}</span>
-    <span class="sub">${c==='yes'?'':badge(c)}<span>${esc(netName(s))}</span>${s.acKW?`<span class="pill p-kw">${esc(+s.acKW.toFixed(1))} kW</span>`:''}${s.down?badge('no','Reported broken'):''}</span></li>`}).join(''):
-    `<li class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${map&&map.getZoom()<8?'Zoom in to see chargers.':'No matching chargers here.<br>Zoom out or change the network filter.'}</li>`;
+    <span class="sub">${c==='yes'?'':badge(c)}<span>${esc(netName(s))}${plugList(s).length?' · '+esc(plugList(s).join(', ')):''}</span>${powerPill(s)}${s.down?badge('no','Reported broken'):''}</span></li>`}).join(''):
+    `<li class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${map&&map.getZoom()<8?'Zoom in to see chargers.':'No matching chargers here.<br>Zoom out, or change the plug or network filter.'}</li>`;
 }
 
 /* ---------- detail ---------- */
 function sockets(s){
   const r=[];
-  if(s.t2)r.push([`Type 2 socket ×${s.t2}`,'Bring your cable','yes']);
-  if(s.t2c)r.push([`Type 2 with cable ×${s.t2c}`,'Cable attached','yes']);
-  if(s.ccs)r.push([`CCS2 DC ×${s.ccs}`,S.hasCcs?'Fast DC':'Not for your car',S.hasCcs?'yes':'no']);
-  if(s.cha)r.push([`CHAdeMO ×${s.cha}`,'Not for your car','no']);
-  if(s.sch)r.push([`Schuko ×${s.sch}`,'Portable charger','maybe']);
+  const mine=k=>!S.plugs.length||S.plugs.includes(k)?'yes':'no';
+  if(s.t2)r.push([`Type 2 socket ×${s.t2}`,'AC · bring your cable',mine('t2')]);
+  if(s.t2c)r.push([`Type 2 with cable ×${s.t2c}`,'AC · cable attached',mine('t2')]);
+  if(s.ccs)r.push([`CCS2 ×${s.ccs}`,'DC fast · cable attached',mine('ccs')]);
+  if(s.cha)r.push([`CHAdeMO ×${s.cha}`,'DC fast · cable attached',mine('cha')]);
+  if(s.sch)r.push([`Schuko ×${s.sch}`,'Household socket',mine('sch')]);
   return r;
 }
 function open(id){
   const s=ST.get(id);if(!s)return;
   const a=appFor(s),c=compat(s),o=origin();
-  const carKw=Math.min(+S.carKw,s.acKW||+S.carKw);
-  const hrs=(+S.bat||18.3)*0.9/carKw; // 10→100 %, rough
   const ll=s.lat+','+s.lon;
   const payApp=a.other?PLUGSHARE:a, link=storeLink(payApp);
-  const plugs=(s.t2||0)+(s.t2c||0);
+  const plugs=(s.t2||0)+(s.t2c||0)+(s.ccs||0)+(s.cha||0)+(s.sch||0);
+  // rough charging-time estimate, only when the person entered their car in Settings
+  const bat=+S.bat||0, okPlug=k=>!S.plugs.length||S.plugs.includes(k);
+  let est=null;
+  if(bat){
+    const dcOk=+S.carDc>0&&((s.ccs&&okPlug('ccs'))||(s.cha&&okPlug('cha')));
+    const acOk=+S.carKw>0&&(s.t2||s.t2c)&&okPlug('t2');
+    if(dcOk){const kw=Math.min(+S.carDc,s.dcKW||50);est={kw,h:bat*.7/(kw*.85),span:'10 → 80%',mode:'DC'}}
+    else if(acOk){const kw=Math.min(+S.carKw,s.acKW||+S.carKw);est={kw,h:bat*.9/kw,span:'10 → 100%',mode:'AC'}}
+  }
+  const fmtH=h=>h<1?Math.round(h*60)+' min':h.toFixed(1)+' h';
+  const maxP=s.dcKW?'DC '+Math.round(s.dcKW)+' kW':s.acKW?'AC '+(+s.acKW.toFixed(1))+' kW':isDC(s)?'DC fast':'—';
   $('dT').innerHTML=`<span class="tile" style="background:${a.c};color:${a.t}">${BOLT}</span>
     <div><h2>${esc(label(s))}</h2><div class="op">${esc(netName(s))}${s.addr?' · '+esc(s.addr):''}</div></div>`;
   $('dB').innerHTML=`
@@ -562,9 +610,11 @@ function open(id){
       <span>${a.other?'Find how to pay in PlugShare':'Charge &amp; pay in '+esc(a.app)}<small>${a.other?'Operator unknown — PlugShare shows the app for this station':'Start the session and pay in the '+esc(a.app)+' app'}</small></span><span class="arr">›</span></a>
      <p class="hint">${IS_ANDROID?'Opens Google Play — tap Open if you have the app.':'Opens the App Store page — tap <b>Open</b> if the app is installed.'}</p>`
     :`<div class="cta" style="background:${a.c};color:${a.t}"><span class="ic">${BOLT.replace('<svg','<svg width="22" height="22"')}</span><span>Pay with ${esc(a.app)}<small>Card, RFID or the operator's app at the station</small></span></div><p class="hint"></p>`}
+   <div id="live"></div>
    <div class="facts">
-     <div class="fact"><b>${c==='no'?'—':esc(carKw.toFixed(1))+' kW'}</b><span>${c==='no'?'Not usable':'Your car here'}</span></div>
-     <div class="fact"><b>${c==='no'?'—':'~'+(hrs<1?Math.round(hrs*60)+' min':hrs.toFixed(1)+' h')}</b><span>10 → 100%</span></div>
+     <div class="fact"><b>${esc(maxP)}</b><span>Max power</span></div>
+     ${est?`<div class="fact"><b>~${esc(fmtH(est.h))}</b><span>Your car ${esc(est.span)}</span></div>`
+          :`<div class="fact"><b>${plugs||'—'}</b><span>${plugs===1?'Plug':'Plugs'}</span></div>`}
      <div class="fact"><b>${o?esc(fmtKm(dist(o.lat,o.lon,s.lat,s.lon))):'—'}</b><span>${o?.center?'From map centre':'Away'}</span></div>
    </div>
    <div class="nav">
@@ -573,8 +623,9 @@ function open(id){
      <a class="btn" href="https://maps.apple.com/?daddr=${ll}&dirflg=d">Apple</a>
    </div>
    <table><tbody>
-    <tr><th>For your car</th><td>${badge(c,c==='yes'?(plugs?plugs+' Type 2 plug'+(plugs>1?'s':''):'Works'):null)}</td></tr>
-    ${sockets(s).map(r=>`<tr><th>${esc(r[0])}</th><td>${badge(r[2],r[1])}</td></tr>`).join('')||'<tr><th>Plugs</th><td>Not listed — usually Type 2, check on arrival</td></tr>'}
+    ${S.plugs.length?`<tr><th>Your plug</th><td>${badge(c)}</td></tr>`:''}
+    ${sockets(s).map(r=>`<tr><th>${esc(r[0])}</th><td>${badge(r[2],r[1])}</td></tr>`).join('')||'<tr><th>Plugs</th><td>Not listed — check on arrival</td></tr>'}
+    ${est?`<tr><th>Your car here</th><td>${esc(est.mode)} ~${esc(+est.kw.toFixed(1))} kW · ${esc(fmtH(est.h))} for ${esc(est.span)}</td></tr>`:''}
     ${s.acKW?`<tr><th>Station AC power</th><td>${esc(+s.acKW.toFixed(1))} kW</td></tr>`:''}
     ${s.dcKW?`<tr><th>Station DC power</th><td>${esc(+s.dcKW.toFixed(0))} kW</td></tr>`:''}
     ${s.cap?`<tr><th>Charging points</th><td>${esc(s.cap)}</td></tr>`:''}
@@ -583,8 +634,70 @@ function open(id){
     ${s.access&&s.access!=='yes'?`<tr><th>Access</th><td>${esc(s.access)}</td></tr>`:''}
     ${s.down?`<tr><th>Status</th><td style="color:var(--bad)">Reported not working</td></tr>`:''}
    </tbody></table>
-   <p class="note">Source: <a href="${esc(s.url)}">${esc(s.src)}</a>${s.alsoOcm?` + <a href="${esc(s.alsoOcm)}">Open Charge Map</a>`:''}. Live free/busy status is only in the network's own app.</p>`;
+   <p class="note">Source: <a href="${esc(s.url)}">${esc(s.src)}</a>${s.alsoOcm?` + <a href="${esc(s.alsoOcm)}">Open Charge Map</a>`:''}.</p>`;
   $('dlg').showModal();
+  liveStatus(s,a);
+}
+
+/* ---------- live free / busy (TomTom EV Charging Stations Availability) ---------- */
+const TOMTOM_KEY='WJ9owHlppGpY4UtAZcE8OFsvbfrz10rJ'; // paste a TomTom API key here to give live status to everyone who uses the app
+const ttKey=()=>S.ttKey||TOMTOM_KEY;
+const TT_TYPES={IEC62196Type2Outlet:['Type 2 socket','t2'],IEC62196Type2CableAttached:['Type 2 cable','t2'],IEC62196Type2CCS:['CCS2','ccs'],Chademo:['CHAdeMO','cha'],
+  StandardHouseholdCountrySpecific:['Household socket','sch'],Tesla:['Tesla','ccs'],IEC62196Type1:['Type 1',''],IEC62196Type1CCS:['CCS1',''],IEC60309AC3PhaseRed:['Industrial 3-phase',''],IEC60309AC1PhaseBlue:['Industrial (blue)',''],IEC62196Type3:['Type 3','']};
+const TT_IDS=LS.get('ttids',{}); // our station id -> {id: TomTom chargingAvailability id or null, ts}
+const LIVE=new Map(); // short cache so reopening a station doesn't spend requests
+let liveFor=null;
+async function ttGet(url){
+  const r=await fetch(url);
+  if(r.status===429)throw new Error('busy');
+  if(r.status===403||r.status===401)throw new Error('key');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+async function ttFind(s){
+  const c=TT_IDS[s.id];
+  if(c&&Date.now()-c.ts<(c.id?30:7)*864e5)return c.id;
+  const k=encodeURIComponent(ttKey());
+  const pick=j=>{let best=null,bd=1e9;for(const r of j.results||[]){const id=r.dataSources?.chargingAvailability?.id;if(!id||!r.position)continue;const d=dist(s.lat,s.lon,r.position.lat,r.position.lon);if(d<bd&&d<.15){bd=d;best=id}}return best};
+  let id=pick(await ttGet(`https://api.tomtom.com/search/2/nearbySearch/.json?key=${k}&lat=${s.lat}&lon=${s.lon}&radius=150&limit=20&categorySet=7309`).catch(e=>{if(e.message==='key'||e.message==='busy')throw e;return {}}));
+  if(!id)id=pick(await ttGet(`https://api.tomtom.com/search/2/nearbySearch/.json?key=${k}&lat=${s.lat}&lon=${s.lon}&radius=120&limit=30`));
+  TT_IDS[s.id]={id:id||null,ts:Date.now()};LS.set('ttids',TT_IDS);
+  return id;
+}
+async function liveStatus(s,a){
+  const el=$('live');if(!el)return;
+  liveFor=s.id;
+  const appName=a.other?'the operator’s':esc(a.app);
+  if(!ttKey()){el.innerHTML=`<div class="live"><div class="ls">Live free / busy isn't switched on. Check it in ${appName} app.</div></div>`;return}
+  const show=h=>{if(liveFor===s.id&&$('live'))$('live').innerHTML=h};
+  const cached=LIVE.get(s.id);
+  if(cached&&Date.now()-cached.ts<120000){show(cached.html);return}
+  show(`<div class="live"><div class="lh"><span class="spin"></span> Checking live status…</div></div>`);
+  try{
+    const id=await ttFind(s);
+    if(!id){show(`<div class="live"><div class="lh"><span class="ld" style="background:var(--mute)"></span>No live status</div><div class="ls">This station doesn't share free / busy data. Check it in ${appName} app.</div></div>`);return}
+    const j=await ttGet(`https://api.tomtom.com/search/2/chargingAvailability.json?key=${encodeURIComponent(ttKey())}&chargingAvailability=${encodeURIComponent(id)}`);
+    const cons=(j.connectors||[]).filter(c=>c.total);
+    if(!cons.length){show(`<div class="live"><div class="lh"><span class="ld" style="background:var(--mute)"></span>No live status right now</div><div class="ls">Check it in ${appName} app.</div></div>`);return}
+    // count only the plugs the driver chose, when they chose any
+    const mineOnly=S.plugs.length&&cons.some(c=>S.plugs.includes((TT_TYPES[c.type]||[])[1]));
+    const use=mineOnly?cons.filter(c=>S.plugs.includes((TT_TYPES[c.type]||[])[1])):cons;
+    const sum=k=>use.reduce((n,c)=>n+(c.availability?.current?.[k]||0),0);
+    const total=use.reduce((n,c)=>n+c.total,0),av=sum('available'),oc=sum('occupied')+sum('reserved'),oos=sum('outOfService'),unk=sum('unknown');
+    let cls='',dot='var(--mute)',head='Status unknown';
+    if(av>0){cls='free';dot='var(--ok)';head=`${av} of ${total} free now`}
+    else if(oc>0){cls='busy';dot='var(--bad)';head=total===1?'In use right now':`All ${total} in use`}
+    else if(oos>0&&oos===total){cls='busy';dot='var(--bad)';head='Out of service'}
+    else if(unk===total){head='Live status unknown'}
+    const rows=cons.map(c=>{const t=TT_TYPES[c.type]||[c.type,''],cur=c.availability?.current||{};
+      const parts=[cur.available?`<span style="color:var(--ok)">${cur.available} free</span>`:'',(cur.occupied||0)+(cur.reserved||0)?`<span style="color:var(--bad)">${(cur.occupied||0)+(cur.reserved||0)} in use</span>`:'',cur.outOfService?`${cur.outOfService} broken`:'',cur.unknown?`${cur.unknown} unknown`:''].filter(Boolean).join(' · ');
+      return `<div class="lr"><b>${esc(t[0])} ×${esc(c.total)}</b><span>${parts||'—'}</span></div>`}).join('');
+    const html=`<div class="live ${cls}"><div class="lh"><span class="ld" style="background:${dot}"></span>${esc(head)}</div>
+      <div class="ls">${mineOnly?'Counting your plug type · ':''}Live data via TomTom, updated every few minutes</div>${rows}</div>`;
+    LIVE.set(s.id,{ts:Date.now(),html});show(html);
+  }catch(e){
+    show(`<div class="live"><div class="ls">${e.message==='key'?'The TomTom key was refused — check it in Settings.':e.message==='busy'?'Live status is busy — try again in a minute.':'Couldn’t load live status. Check it in '+appName+' app.'}</div></div>`);
+  }
 }
 
 /* ---------- search (Nominatim) ---------- */
@@ -608,13 +721,18 @@ $('dX').onclick=()=>$('dlg').close();$('sX').onclick=$('sOk').onclick=()=>$('sdl
 for(const d of [$('dlg'),$('sdlg')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
 $('locBtn').onclick=locate;
 $('status').addEventListener('click',e=>{if(e.target.id==='retry'){lastMsg='';load(true)}});
-$('setBtn').onclick=()=>{$('carKw').value=String(S.carKw);$('bat').value=S.bat;$('hasCcs').checked=S.hasCcs;$('showMaybe').checked=S.showMaybe;$('showNo').checked=S.showNo;$('hidePriv').checked=S.hidePriv;$('ocmKey').value=S.ocmKey;$('liveOsm').checked=!!S.liveOsm;
+$('plugs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=b.dataset.p;
+  if(!p){S.plugs=[];S.fast=false}
+  else if(p==='fast')S.fast=!S.fast;
+  else S.plugs=S.plugs.includes(p)?S.plugs.filter(x=>x!==p):[...S.plugs,p];
+  save();refreshIcons();render()});
+$('setBtn').onclick=()=>{$('carKw').value=String(S.carKw||0);if(!$('carKw').value)$('carKw').value='0';$('bat').value=S.bat||'';$('carDc').value=S.carDc||'';$('showMaybe').checked=S.showMaybe;$('showNo').checked=S.showNo;$('hidePriv').checked=S.hidePriv;$('ocmKey').value=S.ocmKey;$('ttKey').value=S.ttKey||'';$('liveOsm').checked=!!S.liveOsm;
   $('snapInfo').textContent=SNAP?`Using stations.json: ${SNAP.count} stations, data from ${SNAP.date||'unknown date'}.`:'No stations.json on this site yet — stations load live (often slow).';
   $('sdlg').showModal()};
 $('snapBtn').onclick=e=>{const k=$('ocmKey').value.trim();if(k!==S.ocmKey){S.ocmKey=k;save();if(snapJob)snapJob.ocm=null}buildSnapshot(e.currentTarget)};
 $('sdlg').addEventListener('close',()=>{
   const key=$('ocmKey').value.trim(),keyChanged=key!==S.ocmKey;
-  Object.assign(S,{carKw:+$('carKw').value,bat:parseFloat($('bat').value)||18.3,hasCcs:$('hasCcs').checked,showMaybe:$('showMaybe').checked,showNo:$('showNo').checked,hidePriv:$('hidePriv').checked,ocmKey:key,liveOsm:$('liveOsm').checked});
+  Object.assign(S,{carKw:+$('carKw').value||0,bat:parseFloat(String($('bat').value).replace(',','.'))||0,carDc:parseFloat(String($('carDc').value).replace(',','.'))||0,showMaybe:$('showMaybe').checked,showNo:$('showNo').checked,hidePriv:$('hidePriv').checked,ocmKey:key,ttKey:$('ttKey').value.trim(),liveOsm:$('liveOsm').checked});
   save();refreshIcons();render();if(keyChanged&&key)load(true);
 });
 $('clr').onclick=()=>{ST.clear();CELLS={};persist();if(cluster)cluster.clearLayers();marks.clear();$('sdlg').close();SNAP=null;loadSnapshot().then(()=>{render();load()})};

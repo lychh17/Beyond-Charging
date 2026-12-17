@@ -37,6 +37,7 @@ jobs:
           set -u
           mkdir -p site parts
           cp index.html site/
+          cp -f *.png *.svg manifest.webmanifest site/ 2>/dev/null || true
 
           # Previous data from the live site: used if a server fails tonight
           curl -sf -m 120 "$BASE_URL/stations.json" -o prev.json && jq -e . prev.json >/dev/null || echo '{"elements":[],"ocm":[]}' > prev.json

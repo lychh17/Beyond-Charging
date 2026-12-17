@@ -552,16 +552,29 @@ let SNAP=null; // {date,count}
 let snapLoading=false,snapErr='';
 async function loadSnapshot(){
   snapLoading=true;snapErr='';
+  const t0=performance.now(),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
   try{
-    const r=await fetch('stations.json',{cache:'no-cache'});
+    console.info('[stations] downloading…');
+    const r=await fetch('stations.json',{cache:'no-cache',signal:ac.signal});
     if(!r.ok)throw new Error('stations.json HTTP '+r.status);
-    const j=await r.json();if(!j||(!Array.isArray(j.elements)&&!Array.isArray(j.ocm)))throw new Error('stations.json is empty');
+    // read in pieces so the screen can show progress
+    let txt='';
+    if(r.body&&window.TextDecoder){
+      const rd=r.body.getReader(),dec=new TextDecoder();let got=0,last=0;
+      for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;txt+=dec.decode(value,{stream:true});
+        if(performance.now()-last>250){last=performance.now();snapProgress=(got/1048576).toFixed(1)+' MB';if(!($('list').children||[]).length)setStatus(`<span class="spin"></span> ${t('Loading stations…')} ${snapProgress}`)}}
+      txt+=dec.decode();
+    }else txt=await r.text();
+    console.info('[stations] downloaded',(txt.length/1048576).toFixed(1),'MB in',Math.round(performance.now()-t0),'ms');
+    const j=JSON.parse(txt);if(!j||(!Array.isArray(j.elements)&&!Array.isArray(j.ocm)))throw new Error('stations.json is empty');
     for(const e of j.elements||[]){try{const s=fromOsm(e);if(s){s.snap=1;ST.set(s.id,s)}}catch(x){}}
     for(const p of j.ocm||[]){try{const s=fromOcm(p);if(s){s.snap=1;add(s)}}catch(x){}}
     SNAP={date:(j.osm3s&&j.osm3s.timestamp_osm_base||'').slice(0,10),count:(j.elements||[]).length+(j.ocm||[]).length};
-  }catch(e){snapErr=e.message||'failed';console.error('stations.json',e)}
-  finally{snapLoading=false}
+    console.info('[stations] ready:',ST.size,'stations in',Math.round(performance.now()-t0),'ms');
+  }catch(e){snapErr=e.name==='AbortError'?'took longer than 30 s':(e.message||'failed');console.error('[stations] failed:',e)}
+  finally{clearTimeout(tm);snapLoading=false}
 }
+let snapProgress='';
 // Region in 2°×2° squares: Bulgaria, Greece, Romania, Serbia, N. Macedonia, European Turkey + Istanbul (lat 34–48, lon 19–31)
 const TILES=[];for(let y=34;y<48;y+=2)for(let x=19;x<31;x+=2)TILES.push([y,x]);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -675,13 +688,19 @@ function initMap(){
   const osm='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
   if(dark)$('map').classList.add('dk');
   let gl=false;try{const c=document.createElement('canvas');gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}
+  let based=false;
   if(gl&&window.maplibregl&&L.maplibreGL){
-    // OpenFreeMap: free vector map, commercial use allowed, no key
-    L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',
-      attribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> '+osm}).addTo(map);
-  }else{
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:osm}).addTo(map); // fallback for phones without WebGL
+    // the MapLibre-Leaflet connector expects these Leaflet 1.7 names, which Leaflet 1.9 dropped
+    if(!L.DomUtil.TRANSITION_END)L.DomUtil.TRANSITION_END='transitionend';
+    if(!L.DomUtil.TRANSITION)L.DomUtil.TRANSITION='transition';
+    try{
+      // OpenFreeMap: free vector map, commercial use allowed, no key
+      L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',
+        attribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> '+osm}).addTo(map);
+      based=true;
+    }catch(e){console.error('OpenFreeMap layer failed',e)}
   }
+  if(!based)L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:osm}).addTo(map); // fallback for phones without WebGL
   try{if(!L.markerClusterGroup)throw 0;cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,disableClusteringAtZoom:15,chunkedLoading:true})}catch(e){cluster=L.layerGroup()}
   map.addLayer(cluster);
   // "?" legend button on the map
@@ -693,14 +712,14 @@ function initMap(){
   let tm;map.on('moveend',()=>{clearTimeout(tm);tm=setTimeout(()=>load(),450);renderList()});
   if(me)showMe();
   setStatus(`<span class="spin"></span> ${t('Loading stations…')}`);
-  loadSnapshot().then(()=>{render();if(!snapErr)load()});
+  loadSnapshot().then(()=>{console.info('[stations] drawing…');render();console.info('[stations] drawn');if(!snapErr)load()});
 }
 function showMe(){if(!map||!me)return;const ll=[me.lat,me.lon];if(meMarker)meMarker.setLatLng(ll);else meMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]}),interactive:false,zIndexOffset:1000}).addTo(map)}
 function locate(){
   if(!navigator.geolocation){setStatus(t('Location is not available in this browser.'));return}
   setStatus(`<span class="spin"></span> ${t('Finding you…')}`);
   navigator.geolocation.getCurrentPosition(p=>{me={lat:p.coords.latitude,lon:p.coords.longitude};LS.set('me',me);showMe();map&&map.setView([me.lat,me.lon],13)},
-    ()=>setStatus(t('Location blocked — search a town instead, or allow location for this site.')),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+    ()=>{setStatus(t('Location blocked — search a town instead, or allow location for this site.'));setTimeout(renderList,4000)},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 }
 
 /* ---------- filtering & rendering ---------- */
@@ -764,7 +783,7 @@ function renderList(){
   if(o)v.forEach(s=>s._d=dist(o.lat,o.lon,s.lat,s.lon));
   v.sort((a,b)=>(compat(a)==='yes'?0:1)-(compat(b)==='yes'?0:1)||(a._d||0)-(b._d||0));
   const ok=S.favOnly?v.length:v.filter(s=>compat(s)==='yes').length;
-  if(snapLoading){setStatus(`<span class="spin"></span> ${t('Loading stations…')}`);$('list').innerHTML='';return}
+  if(snapLoading){setStatus(`<span class="spin"></span> ${t('Loading stations…')} ${snapProgress}`);$('list').innerHTML='';return}
   if(snapErr&&!ST.size){setStatus(`<div class="warnline"><span>${t("Couldn't load the stations.")} (${esc(snapErr)})</span><button class="rt" id="reload" type="button">${t('Retry')}</button></div>`);$('list').innerHTML='';return}
   if(!busy)setStatus(`<div class="hl"><big>${ok}</big><span>${esc(headline(ok))}</span></div>
     <div class="meta"><span>${t('{n} on the map',{n:v.length})}</span><span>${o?.center?t('Distances from map centre'):t('Distances from you')}</span>${SNAP&&SNAP.date?`<span>${t('Data {d}',{d:esc(SNAP.date)})}</span>`:''}</div>`+
@@ -1043,10 +1062,11 @@ $('clr').onclick=()=>{ST.clear();CELLS={};persist();if(cluster)cluster.clearLaye
  $('adv').hidden=!LS.get('admin',0);}
 window.addEventListener('error',e=>setStatus(`<span style="color:var(--bad)">${t('Error:')}</span> `+esc(e.message||'script failed')));
 applyLang();
-try{initMap()}catch(e){setStatus('<span style="color:var(--bad)">Map error:</span> '+esc(e.message))}
+let mapErr='';
+try{initMap()}catch(e){console.error('initMap',e);mapErr=e.message||String(e);setStatus('<span style="color:var(--bad)">Map error:</span> '+esc(mapErr))}
 renderChips();
 if(!S.car)setTimeout(openCars,600);
-else if(!me&&location.protocol==='https:')locate();
+else if(!me&&location.protocol==='https:'&&!mapErr)locate();
 }
 </script>
 </body>

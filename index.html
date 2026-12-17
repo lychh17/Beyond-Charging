@@ -343,7 +343,7 @@ const BG={
 'The TomTom key was refused — check it in Settings.':'TomTom ключът беше отказан — проверете го в Настройки.','Live status is busy — try again in a minute.':'Услугата е заета — опитайте след минута.',
 "Couldn't load live status. Check it in {a} app.":'Заетостта не се зареди. Проверете в приложението {a}.',"Live free / busy isn't switched on. Check it in {a} app.":'Данните за заетост не са включени. Проверете в приложението {a}.',
 'Free or busy? Check in the {a} app before you drive there.':'Свободна ли е? Проверете в приложението {a}, преди да тръгнете.','Live data © TomTom (test mode)':'Данни на живо © TomTom (тестов режим)',
-'No places found.':'Няма намерени места.','City':'Град','Town':'Град','Village':'Село',
+'No places found.':'Няма намерени места.',"Couldn't load the stations.":'Станциите не се заредиха.','City':'Град','Town':'Град','Village':'Село',
 'Which car do you drive?':'Каква кола карате?','We’ll show the chargers that fit it. Typical values — you can change them in Settings.':'Ще ви покажем зарядните станции, които ѝ пасват. Стойностите са типични — можете да ги промените в Настройки.',
 'Search your model':'Търсете модела си','Other car — I’ll choose the plug':'Друга кола — ще избера конектора','Skip — show all chargers':'Пропусни — покажи всички','plug-in hybrid':'плъгин хибрид',
 'No match — use “Other car” below.':'Няма съвпадение — изберете „Друга кола“ по-долу.',
@@ -549,15 +549,18 @@ const overpass=b=>overpassQ(`[out:json][timeout:25];nwr["amenity"="charging_stat
 
 /* ---------- bundled snapshot (stations.json next to index.html) ---------- */
 let SNAP=null; // {date,count}
+let snapLoading=false,snapErr='';
 async function loadSnapshot(){
+  snapLoading=true;snapErr='';
   try{
     const r=await fetch('stations.json',{cache:'no-cache'});
-    if(!r.ok)return;
-    const j=await r.json();if(!j||(!Array.isArray(j.elements)&&!Array.isArray(j.ocm)))return;
-    for(const e of j.elements||[]){const s=fromOsm(e);if(s){s.snap=1;ST.set(s.id,s)}}
-    for(const p of j.ocm||[]){const s=fromOcm(p);if(s){s.snap=1;add(s)}}
+    if(!r.ok)throw new Error('stations.json HTTP '+r.status);
+    const j=await r.json();if(!j||(!Array.isArray(j.elements)&&!Array.isArray(j.ocm)))throw new Error('stations.json is empty');
+    for(const e of j.elements||[]){try{const s=fromOsm(e);if(s){s.snap=1;ST.set(s.id,s)}}catch(x){}}
+    for(const p of j.ocm||[]){try{const s=fromOcm(p);if(s){s.snap=1;add(s)}}catch(x){}}
     SNAP={date:(j.osm3s&&j.osm3s.timestamp_osm_base||'').slice(0,10),count:(j.elements||[]).length+(j.ocm||[]).length};
-  }catch(e){}
+  }catch(e){snapErr=e.message||'failed';console.error('stations.json',e)}
+  finally{snapLoading=false}
 }
 // Region in 2°×2° squares: Bulgaria, Greece, Romania, Serbia, N. Macedonia, European Turkey + Istanbul (lat 34–48, lon 19–31)
 const TILES=[];for(let y=34;y<48;y+=2)for(let x=19;x<31;x+=2)TILES.push([y,x]);
@@ -690,7 +693,7 @@ function initMap(){
   let tm;map.on('moveend',()=>{clearTimeout(tm);tm=setTimeout(()=>load(),450);renderList()});
   if(me)showMe();
   setStatus(`<span class="spin"></span> ${t('Loading stations…')}`);
-  loadSnapshot().then(()=>{render();load()});
+  loadSnapshot().then(()=>{render();if(!snapErr)load()});
 }
 function showMe(){if(!map||!me)return;const ll=[me.lat,me.lon];if(meMarker)meMarker.setLatLng(ll);else meMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]}),interactive:false,zIndexOffset:1000}).addTo(map)}
 function locate(){
@@ -761,6 +764,8 @@ function renderList(){
   if(o)v.forEach(s=>s._d=dist(o.lat,o.lon,s.lat,s.lon));
   v.sort((a,b)=>(compat(a)==='yes'?0:1)-(compat(b)==='yes'?0:1)||(a._d||0)-(b._d||0));
   const ok=S.favOnly?v.length:v.filter(s=>compat(s)==='yes').length;
+  if(snapLoading){setStatus(`<span class="spin"></span> ${t('Loading stations…')}`);$('list').innerHTML='';return}
+  if(snapErr&&!ST.size){setStatus(`<div class="warnline"><span>${t("Couldn't load the stations.")} (${esc(snapErr)})</span><button class="rt" id="reload" type="button">${t('Retry')}</button></div>`);$('list').innerHTML='';return}
   if(!busy)setStatus(`<div class="hl"><big>${ok}</big><span>${esc(headline(ok))}</span></div>
     <div class="meta"><span>${t('{n} on the map',{n:v.length})}</span><span>${o?.center?t('Distances from map centre'):t('Distances from you')}</span>${SNAP&&SNAP.date?`<span>${t('Data {d}',{d:esc(SNAP.date)})}</span>`:''}</div>`+
     (lastMsg?`<div class="warnline"><span>${esc(lastMsg)}</span><button class="rt" id="retry" type="button">${t('Retry')}</button></div>`:''));
@@ -1013,7 +1018,9 @@ $('favBtn').onclick=()=>{if(!openId)return;const s=ST.get(openId);
 $('dX').onclick=()=>$('dlg').close();$('sX').onclick=$('sOk').onclick=()=>$('sdlg').close();
 for(const d of [$('dlg'),$('sdlg'),$('ldlg'),$('cdlg')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
 $('locBtn').onclick=locate;
-$('status').addEventListener('click',e=>{if(e.target.id==='retry'){lastMsg='';load(true)}});
+$('status').addEventListener('click',e=>{if(e.target.id==='retry'){lastMsg='';load(true)}
+  if(e.target.id==='reload'){loadSnapshot().then(()=>{render();load()});renderList()}});
+window.addEventListener('unhandledrejection',e=>setStatus(`<span style="color:var(--bad)">${t('Error:')}</span> `+esc(e.reason&&e.reason.message||String(e.reason))));
 function fillSettings(){
   $('lang').value=LANG;const car=carById(S.car);$('setCar').textContent=car?car.name:t('None chosen');
   $('carKw').value=String(S.carKw||0);if(!$('carKw').value)$('carKw').value='0';$('bat').value=S.bat||'';$('carDc').value=S.carDc||'';

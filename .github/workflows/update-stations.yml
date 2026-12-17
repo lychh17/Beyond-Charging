@@ -33,6 +33,7 @@ jobs:
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
           OCM_KEY: ${{ secrets.OCM_KEY }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -u
           mkdir -p site parts
@@ -41,7 +42,16 @@ jobs:
 
           # Previous data from the live site: used if a server fails tonight
           curl -sf -m 120 "$BASE_URL/stations.json" -o prev.json && jq -e . prev.json >/dev/null || echo '{"elements":[],"ocm":[]}' > prev.json
-          echo "previous file: $(jq '(.elements|length)+((.ocm//[])|length)' prev.json) stations"
+          PREV_COUNT=$(jq '(.elements|length)+((.ocm//[])|length)' prev.json)
+          echo "previous file: $PREV_COUNT stations"
+
+          # App update (push): keep the stations already online, publish in ~1 minute.
+          # Fresh download happens on the nightly schedule and on "Run workflow".
+          if [ "$EVENT" = "push" ] && [ "$PREV_COUNT" -gt 0 ]; then
+            cp prev.json site/stations.json
+            echo "Push: reusing current stations.json ($PREV_COUNT stations)"
+            exit 0
+          fi
 
           SERVERS="https://overpass.private.coffee/api/interpreter https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter"
           UA="BeyondCharging/1.0 (personal EV charger map; https://github.com/${GITHUB_REPOSITORY})"
@@ -113,7 +123,7 @@ jobs:
           echo "stations.json: $COUNT stations, data $TS, $(du -h site/stations.json | cut -f1)"
           [ "$COUNT" -gt 0 ] || { echo "No station data at all — keeping the live site unchanged"; exit 1; }
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: site
 

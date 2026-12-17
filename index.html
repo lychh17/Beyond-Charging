@@ -553,7 +553,7 @@ function renderChips(){
 }
 function origin(){if(me&&map&&map.getBounds().pad(.5).contains([me.lat,me.lon]))return me;if(map){const c=map.getCenter();return {lat:c.lat,lon:c.lng,center:true}}return me}
 function label(s){return s.name||s.op||s.brand||s.net||'Charging station'}
-function badge(c,txt){const cls=c==='yes'?'p-yes':c==='maybe'?'p-maybe':'p-no';return `<span class="pill ${cls}">${esc(txt||(c==='yes'?'Fits your plug':c==='maybe'?'Plugs unknown':'No '+plugNames()))}</span>`}
+function badge(c,txt){const cls=c==='yes'?'p-yes':c==='maybe'?'p-maybe':c==='off'?'p-kw':'p-no';return `<span class="pill ${cls}">${esc(txt||(c==='yes'?'Fits your plug':c==='maybe'?'Plugs unknown':'No '+plugNames()))}</span>`}
 const plugNames=()=>S.plugs.map(k=>PLUG_TYPES.find(p=>p.k===k).name).join(' / ');
 const powerPill=s=>s.dcKW?`<span class="pill p-dc">DC ${esc(Math.round(s.dcKW))} kW</span>`:isDC(s)?'<span class="pill p-dc">DC fast</span>':s.acKW?`<span class="pill p-kw">AC ${esc(+s.acKW.toFixed(1))} kW</span>`:'';
 const fmtKm=d=>d==null?'':d<1?Math.round(d*1000)+' m':(d<10?d.toFixed(1):Math.round(d))+' km';
@@ -577,7 +577,7 @@ function renderList(){
 /* ---------- detail ---------- */
 function sockets(s){
   const r=[];
-  const mine=k=>!S.plugs.length||S.plugs.includes(k)?'yes':'no';
+  const mine=k=>!S.plugs.length||S.plugs.includes(k)?'yes':'off';
   if(s.t2)r.push([`Type 2 socket ×${s.t2}`,'AC · bring your cable',mine('t2')]);
   if(s.t2c)r.push([`Type 2 with cable ×${s.t2c}`,'AC · cable attached',mine('t2')]);
   if(s.ccs)r.push([`CCS2 ×${s.ccs}`,'DC fast · cable attached',mine('ccs')]);

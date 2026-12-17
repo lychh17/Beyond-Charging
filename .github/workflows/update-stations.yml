@@ -20,9 +20,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +35,7 @@ jobs:
           set -u
           mkdir -p site parts
           cp index.html site/
-          cp -f *.png *.svg manifest.webmanifest site/ 2>/dev/null || true
+          cp -f *.png *.svg manifest.webmanifest config.js site/ 2>/dev/null || true
 
           # Previous data from the live site: used if a server fails tonight
           curl -sf -m 120 "$BASE_URL/stations.json" -o prev.json && jq -e . prev.json >/dev/null || echo '{"elements":[],"ocm":[]}' > prev.json
@@ -127,5 +124,13 @@ jobs:
         with:
           path: site
 
+  # Publishing runs as its own job (GitHub's recommended setup) so the package is always found
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4

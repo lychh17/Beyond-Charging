@@ -248,7 +248,7 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
   <label><span data-t="Hide private / customers-only">Hide private / customers-only</span><input type="checkbox" id="hidePriv" checked></label>
   <h3 data-t="Data">Data</h3>
   <p class="note" id="snapInfo" style="margin-top:8px"></p>
-  <details>
+  <details id="adv" hidden>
     <summary data-t="Advanced">Advanced</summary>
     <label><span data-t="Open Charge Map API key">Open Charge Map API key</span><input type="text" id="ocmKey" placeholder="paste key" data-tp="paste key" autocomplete="off"></label>
     <label><span data-t="TomTom API key (live free / busy)">TomTom API key (live free / busy)</span><input type="text" id="ttKey" placeholder="paste key" data-tp="paste key" autocomplete="off"></label>
@@ -974,6 +974,9 @@ $('sdlg').addEventListener('close',()=>{
 });
 $('clr').onclick=()=>{ST.clear();CELLS={};persist();if(cluster)cluster.clearLayers();marks.clear();$('sdlg').close();SNAP=null;loadSnapshot().then(()=>{render();load()})};
 
+// developer tools: open the app once with ?admin to show them on this device, ?admin=off to hide again
+{const q=location.search;if(/[?&]admin=off\b/.test(q))LS.set('admin',0);else if(/[?&]admin\b/.test(q))LS.set('admin',1);
+ $('adv').hidden=!LS.get('admin',0);}
 window.addEventListener('error',e=>setStatus(`<span style="color:var(--bad)">${t('Error:')}</span> `+esc(e.message||'script failed')));
 applyLang();
 try{initMap()}catch(e){setStatus('<span style="color:var(--bad)">Map error:</span> '+esc(e.message))}

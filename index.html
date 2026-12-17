@@ -862,6 +862,7 @@ function open(id){
    </tbody></table>
    <p class="note">${t('Source')}: <a href="${esc(s.url)}">${esc(s.src)}</a>${s.alsoOcm?` + <a href="${esc(s.alsoOcm)}">Open Charge Map</a>`:''}.</p>`;
   if(!$('dlg').open)$('dlg').showModal();
+  $('dB').scrollTop=0;$('dlg').scrollTop=0; // always open a station at the top (Charge & pay button first)
   liveStatus(s,a);
 }
 

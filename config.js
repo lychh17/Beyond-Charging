@@ -1,1 +1,2 @@
-window.BC_CONFIG={tomtomKey:'WJ9owHlppGpY4UtAZcE8OFsvbfrz10rJ'};
+// Intentionally empty: no API keys are published with the app.
+window.BC_CONFIG={};

@@ -26,6 +26,21 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
 
+      - name: Code libraries (served from this site, not from outside servers)
+        run: |
+          set -eu
+          mkdir -p site/lib
+          dl(){ curl -sSf -m 120 --retry 4 --retry-delay 5 "$1" -o "site/lib/$2"; echo "ok $2 ($(du -h "site/lib/$2" | cut -f1))"; }
+          dl https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js leaflet.js
+          dl https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css leaflet.css
+          dl https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js markercluster.js
+          dl https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css markercluster.css
+          dl https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css markercluster-default.css
+          dl https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js maplibre-gl.js
+          dl https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css maplibre-gl.css
+          dl https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js leaflet-maplibre-gl.js
+          printf 'Leaflet 1.9.4 (BSD-2-Clause), Leaflet.markercluster 1.5.3 (MIT), MapLibre GL JS 4.7.1 (BSD-3-Clause), maplibre-gl-leaflet 0.0.22 (ISC)\n' > site/lib/LICENSES.txt
+
       - name: Town list for search (places.json)
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
@@ -73,7 +88,7 @@ jobs:
           set -u
           mkdir -p site parts
           cp index.html site/
-          cp -f *.png *.svg manifest.webmanifest config.js site/ 2>/dev/null || true
+          cp -f *.png *.svg manifest.webmanifest privacy.html DATA-LICENSE.md site/ 2>/dev/null || true
 
           # Previous data from the live site: used if a server fails tonight
           curl -sf -m 120 "$BASE_URL/stations.json" -o prev.json && jq -e . prev.json >/dev/null || echo '{"elements":[],"ocm":[]}' > prev.json
